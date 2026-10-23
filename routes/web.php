@@ -106,8 +106,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/permissions/{id}/approve', [PermissionApprovalController::class, 'approve'])->name('permissions.approve');
         Route::post('/permissions/{id}/reject', [PermissionApprovalController::class, 'reject'])->name('permissions.reject');
 
-        Route::get('/exits', [StudentExitController::class, 'index'])->name('exits.index');
-        Route::post('/exits', [StudentExitController::class, 'store'])->name('exits.store');
+        Route::middleware(['role:Super Admin|Admin Sekolah|Petugas Piket|Guru'])->group(function () {
+            Route::get('/exits', [StudentExitController::class, 'index'])->name('exits.index');
+            Route::post('/exits', [StudentExitController::class, 'store'])->name('exits.store');
+        });
     });
 
     // 5. AREA BK & KEPALA SEKOLAH

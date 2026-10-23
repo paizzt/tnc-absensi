@@ -126,6 +126,14 @@ class ReportController extends Controller
                 return $item->student_id . '_' . $item->date;
             });
 
+        // 1.5 Ambil Data Izin Keluar Sementara (StudentExit)
+        $exitRecords = \App\Models\StudentExit::whereIn('student_id', $studentIds)
+            ->whereBetween(\Illuminate\Support\Facades\DB::raw('DATE(created_at)'), [$request->start_date, $request->end_date])
+            ->get()
+            ->groupBy(function($item) {
+                return $item->student_id . '_' . $item->created_at->format('Y-m-d');
+            });
+
         // 2. Ambil Class Attendance (Absen Permapel / Perjam)
         $classAttendanceQuery = ClassAttendance::with(['schedule.subject'])
             ->where('school_id', $schoolId)
@@ -230,6 +238,50 @@ class ReportController extends Controller
 
             $scanIn = $gateAtt && $gateAtt->scan_in ? substr($gateAtt->scan_in, 0, 5) : '-';
             $scanOut = $gateAtt && $gateAtt->scan_out ? substr($gateAtt->scan_out, 0, 5) : '-';
+
+            // Filter 1: Mencegah double scan (jika scan_out terisi dalam 5 menit setelah scan_in)
+            if ($scanIn !== '-' && $scanOut !== '-') {
+                $inTime = \Carbon\Carbon::parse($date . ' ' . $gateAtt->scan_in);
+                $outTime = \Carbon\Carbon::parse($date . ' ' . $gateAtt->scan_out);
+                if (abs($outTime->diffInMinutes($inTime)) <= 5) {
+                    $scanOut = '-';
+                }
+            }
+
+            // Filter 2: Mencegah izin keluar sementara terbaca sebagai absen pulang
+            $exitsToday = $exitRecords->get($key) ?? collect();
+            if ($scanOut !== '-' && $exitsToday->isNotEmpty()) {
+                $outTime = \Carbon\Carbon::parse($date . ' ' . $gateAtt->scan_out);
+
+                // Cek apakah ada izin keluar sementara (valid_until < 23:50 atau bukan izin pulang sampai akhir hari)
+                $hasTemporaryExit = $exitsToday->contains(function($ex) {
+                    $validUntilTime = \Carbon\Carbon::parse($ex->valid_until)->format('H:i');
+                    return $validUntilTime < '23:50';
+                });
+
+                if ($hasTemporaryExit) {
+                    $isExitEvent = $exitsToday->contains(function($ex) use ($outTime) {
+                        $scannedOut = $ex->scanned_out_at ? \Carbon\Carbon::parse($ex->scanned_out_at) : null;
+                        $scannedIn = $ex->scanned_in_at ? \Carbon\Carbon::parse($ex->scanned_in_at) : null;
+
+                        $matchOut = $scannedOut && abs($outTime->diffInMinutes($scannedOut)) <= 5;
+                        $matchIn = $scannedIn && abs($outTime->diffInMinutes($scannedIn)) <= 5;
+                        return $matchOut || $matchIn;
+                    });
+
+                    $returnedBeforeDismissal = false;
+                    if ($setting && $setting->time_out && $outTime->format('H:i:s') < $setting->time_out) {
+                        $hasReturned = $exitsToday->contains(fn($ex) => in_array($ex->status, ['Kembali', 'Terlambat', 'Keluar']));
+                        if ($hasReturned) {
+                            $returnedBeforeDismissal = true;
+                        }
+                    }
+
+                    if ($isExitEvent || $returnedBeforeDismissal) {
+                        $scanOut = '-';
+                    }
+                }
+            }
 
             $rows[] = [
                 'student_id'     => $student->id,

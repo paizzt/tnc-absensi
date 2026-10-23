@@ -321,4 +321,113 @@ class ReportExportTest extends TestCase
                 && $mail->endDate === $endDate;
         });
     }
+
+    public function test_report_recap_does_not_show_pulang_for_double_scan_or_temporary_exit()
+    {
+        $school = School::create(['npsn' => '12345678', 'name' => 'SMA Test', 'address' => 'Jl. Pendidikan, Makassar']);
+        SchoolSetting::create([
+            'school_id' => $school->id,
+            'time_in' => '07:00:00',
+            'time_late' => '07:15:00',
+            'time_out' => '15:00:00',
+            'lesson_duration' => 45,
+            'break_duration' => 30,
+            'break_after_lesson' => 4,
+        ]);
+
+        $classroom = Classroom::create([
+            'school_id' => $school->id,
+            'level' => 'X',
+            'name' => 'X-A',
+        ]);
+
+        // Siswa 1: Double Scan (scan_in 10:10, scan_out 10:10)
+        $student1 = Student::create([
+            'school_id' => $school->id,
+            'classroom_id' => $classroom->id,
+            'nis' => '11111',
+            'name' => 'Siswa Double',
+            'gender' => 'L',
+            'parent_phone' => '08111111',
+            'qr_code_string' => Str::random(10),
+            'is_active' => true,
+        ]);
+
+        // Siswa 2: Izin Keluar Sementara (scan_in 10:10, scan_out 10:27 karena izin keluar, StudentExit temporary)
+        $student2 = Student::create([
+            'school_id' => $school->id,
+            'classroom_id' => $classroom->id,
+            'nis' => '22222',
+            'name' => 'Siswa Izin Saja',
+            'gender' => 'L',
+            'parent_phone' => '08222222',
+            'qr_code_string' => Str::random(10),
+            'is_active' => true,
+        ]);
+
+        $today = date('Y-m-d');
+
+        // Gate attendance Siswa 1 (Double scan artifact)
+        GateAttendance::create([
+            'school_id' => $school->id,
+            'student_id' => $student1->id,
+            'date' => $today,
+            'scan_in' => '10:10:00',
+            'scan_out' => '10:10:00',
+            'status' => 'Terlambat'
+        ]);
+
+        // Gate attendance Siswa 2 (Izin keluar sementara artifact)
+        GateAttendance::create([
+            'school_id' => $school->id,
+            'student_id' => $student2->id,
+            'date' => $today,
+            'scan_in' => '10:10:00',
+            'scan_out' => '10:27:00',
+            'status' => 'Terlambat'
+        ]);
+
+        $teacher = User::create([
+            'name' => 'Guru Wali',
+            'email' => 'wali@smatest.sch.id',
+            'password' => bcrypt('password123'),
+            'school_id' => $school->id,
+            'is_active' => true,
+        ]);
+
+        // StudentExit Siswa 2 (Izin Keluar Sementara 30 menit, bukan sampai pulang)
+        \App\Models\StudentExit::create([
+            'student_id' => $student2->id,
+            'approved_by' => $teacher->id,
+            'reason' => 'Beli alat tulis',
+            'valid_until' => \Carbon\Carbon::parse($today . ' 10:50:00'),
+            'scanned_out_at' => \Carbon\Carbon::parse($today . ' 10:27:00'),
+            'scanned_in_at' => \Carbon\Carbon::parse($today . ' 10:45:00'),
+            'status' => 'Kembali',
+            'created_at' => \Carbon\Carbon::parse($today . ' 10:20:00'),
+        ]);
+
+        $admin = User::create([
+            'name' => 'Admin Sekolah',
+            'email' => 'admin_test2@smatest.sch.id',
+            'password' => bcrypt('password123'),
+            'school_id' => $school->id,
+            'is_active' => true,
+        ]);
+        $admin->assignRole('Admin Sekolah');
+
+        $response = $this->actingAs($admin)->post(route('admin.reports.export'), [
+            'school_id' => $school->id,
+            'start_date' => $today,
+            'end_date' => $today,
+            'format' => 'pdf',
+        ]);
+
+        $response->assertStatus(200);
+        $content = $response->getContent();
+
+        $this->assertStringContainsString('11111', $content);
+        $this->assertStringContainsString('22222', $content);
+        $this->assertStringNotContainsString('10:27', $content, 'Izin keluar sementara tidak boleh terbaca sebagai pulang di rekapan.');
+    }
 }

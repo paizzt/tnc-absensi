@@ -14,7 +14,31 @@
         <div class="col-md-5 d-flex flex-column bg-white rounded-4 shadow-sm p-4 border">
             <div class="text-center mb-3">
                 <h5 class="fw-bold mb-1" style="color: var(--primary);">KAMERA PEMINDAI</h5>
-                <p class="text-neutral small">Arahkan QR Code Siswa ke kotak kamera</p>
+                <p class="text-neutral small">Arahkan QR Code Siswa ke kotak kamera atau gunakan barcode scanner</p>
+            </div>
+
+            <!-- Mode Scanner -->
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-muted mb-1 text-uppercase">Pilih Mode Scan:</label>
+                <div class="btn-group w-100 shadow-sm" role="group" id="scan_mode_group">
+                    <input type="radio" class="btn-check" name="scan_mode" id="mode_auto" value="auto" checked>
+                    <label class="btn btn-outline-primary btn-sm fw-semibold py-2" for="mode_auto">
+                        <i class="bi bi-arrow-left-right me-1"></i> Otomatis
+                    </label>
+                    
+                    <input type="radio" class="btn-check" name="scan_mode" id="mode_exit" value="exit">
+                    <label class="btn btn-outline-warning btn-sm fw-semibold py-2" for="mode_exit">
+                        <i class="bi bi-door-open me-1"></i> Izin Keluar
+                    </label>
+
+                    <input type="radio" class="btn-check" name="scan_mode" id="mode_return" value="return">
+                    <label class="btn btn-outline-success btn-sm fw-semibold py-2" for="mode_return">
+                        <i class="bi bi-box-arrow-in-left me-1"></i> Kembali
+                    </label>
+                </div>
+                <div class="form-text small mt-1 text-muted" id="mode_help_text">
+                    Mode Otomatis mencatat absen masuk di pagi hari, konfirmasi izin jika ada, dan absen pulang.
+                </div>
             </div>
             
             <div id="reader" class="w-100 rounded-3 overflow-hidden border border-2 border-primary border-opacity-25 shadow-inner mb-3" style="background-color: #000;"></div>
@@ -22,7 +46,7 @@
             <div id="scan_status" class="alert w-100 text-center d-none fw-medium" role="alert"></div>
             
             <div class="mt-auto pt-3 border-top text-center">
-                <p class="text-muted small mb-2">Gunakan kamera belakang untuk HP, atau Webcam untuk Laptop.</p>
+                <p class="text-muted small mb-2">Gunakan kamera belakang untuk HP, Webcam untuk Laptop, atau Barcode Scanner USB.</p>
                 <button id="swapCamera" class="btn btn-sm btn-light border text-primary px-4">Tukar</button>
             </div>
         </div>
@@ -59,6 +83,17 @@
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
         });
 
+        $('input[name="scan_mode"]').change(function() {
+            let val = $(this).val();
+            if (val === 'auto') {
+                $('#mode_help_text').text('Mode Otomatis mencatat absen masuk di pagi hari, konfirmasi izin jika ada, dan absen pulang.');
+            } else if (val === 'exit') {
+                $('#mode_help_text').html('<strong class="text-warning">Mode Izin Keluar Aktif:</strong> Pindaian hanya mencatat izin keluar sementara dan TIDAK mencatat absen pulang.');
+            } else if (val === 'return') {
+                $('#mode_help_text').html('<strong class="text-success">Mode Kembali Aktif:</strong> Pindaian mencatat siswa telah kembali masuk ke sekolah dari izin keluar.');
+            }
+        });
+
         function playBeep(type = 'success') {
             try {
                 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -89,8 +124,10 @@
         }
 
         let html5QrCode = new Html5Qrcode("reader");
-        let isProcessing = false; // Mencegah double-scan
+        let isProcessing = false; // Mencegah proses ganda bersamaan
         let currentFacingMode = "environment"; // Default: Kamera Belakang
+        let lastScannedText = "";
+        let lastScannedTime = 0;
 
         // Konfigurasi visual kamera
         const config = { 
@@ -99,39 +136,61 @@
             aspectRatio: 1.0
         };
 
-        // Fungsi ketika QR berhasil terbaca oleh lensa
+        // Fungsi ketika QR/Barcode berhasil terbaca
         function onScanSuccess(decodedText, decodedResult) {
-            if(isProcessing) return; // Jika sedang memproses data sebelumnya, abaikan pindaian baru
-            
+            const nowTime = Date.now();
+            if (isProcessing) return; // Abaikan jika server masih sibuk
+
+            // Anti double-scan (jeda minimal 4 detik untuk barcode/QR yang persis sama)
+            if (decodedText === lastScannedText && (nowTime - lastScannedTime < 4000)) {
+                return;
+            }
+
             isProcessing = true;
-            html5QrCode.pause(); // Hentikan kamera sejenak (Freeze)
+            lastScannedText = decodedText;
+            lastScannedTime = nowTime;
+
+            try {
+                html5QrCode.pause(); // Hentikan kamera sejenak (Freeze)
+            } catch(e) {}
             
-            $('#scan_status').addClass('d-none').removeClass('alert-success alert-danger');
+            $('#scan_status').addClass('d-none').removeClass('alert-success alert-danger alert-warning');
             $('#res_msg').text('Memproses data...').css('color', '#F59E0B');
+
+            let currentMode = $('input[name="scan_mode"]:checked').val() || 'auto';
             
             // Tembakkan ke server via AJAX
             $.ajax({
                 url: "{{ route('admin.attendances.scan_process') }}",
                 type: 'POST',
-                data: { qr_code: decodedText },
+                data: { 
+                    qr_code: decodedText,
+                    mode: currentMode
+                },
                 success: function(response) {
-                    $('#res_name').text(response.student_name).css('color', '#111827');
-                    $('#res_nis').text(response.student_nis + ' | ' + response.classroom);
+                    let sName = response.student_name || (response.student ? response.student.name : '-');
+                    let sNis = response.student_nis || (response.student ? response.student.nis : '-');
+                    let sClass = response.classroom || (response.student && response.student.classroom ? response.student.classroom.name : '-');
+
+                    $('#res_name').text(sName).css('color', '#111827');
+                    $('#res_nis').text(sNis + ' | ' + sClass);
                     $('#res_msg').text(response.message).css('color', '#16A34A');
                     $('#res_box').css('background-color', '#dcfce7'); // Hijau soft
-                    $('#student_photo').attr('src', 'https://ui-avatars.com/api/?name=' + encodeURIComponent(response.student_name) + '&background=ffffff&color=16A34A&size=150');
+                    $('#student_photo').attr('src', 'https://ui-avatars.com/api/?name=' + encodeURIComponent(sName) + '&background=ffffff&color=16A34A&size=150');
                     $('#success_badge').removeClass('d-none');
                     
-                    $('#scan_status').text('Berhasil dipindai').addClass('alert-success').removeClass('d-none');
+                    $('#scan_status').text(response.message).addClass('alert-success').removeClass('d-none');
                     
                     playBeep('success');
                     resumeScanner();
                 },
                 error: function(xhr) {
                     let errMsg = xhr.responseJSON ? xhr.responseJSON.message : 'Terjadi kesalahan sistem.';
+                    let sName = (xhr.responseJSON && xhr.responseJSON.student_name) ? xhr.responseJSON.student_name : 'GAGAL';
+                    let sNis = (xhr.responseJSON && xhr.responseJSON.student_nis) ? xhr.responseJSON.student_nis : '-';
                     
-                    $('#res_name').text('GAGAL').css('color', '#DC2626');
-                    $('#res_nis').text('-');
+                    $('#res_name').text(sName).css('color', '#DC2626');
+                    $('#res_nis').text(sNis);
                     $('#res_msg').text(errMsg).css('color', '#DC2626');
                     $('#res_box').css('background-color', '#fee2e2'); // Merah soft
                     $('#student_photo').attr('src', 'https://ui-avatars.com/api/?name=X&background=ffffff&color=DC2626&size=150');
@@ -151,9 +210,31 @@
                 $('#success_badge').addClass('d-none');
                 $('#res_box').css('background-color', '#f8f9fa');
                 isProcessing = false;
-                html5QrCode.resume();
+                try {
+                    html5QrCode.resume();
+                } catch(e) {}
             }, 2000); 
         }
+
+        // Dukungan Hardware Barcode Scanner USB (Keyboard Input)
+        let barcodeBuffer = "";
+        let barcodeTimer = null;
+        $(document).on('keydown', function(e) {
+            if ($(e.target).is('input:not([type="radio"]), textarea, select')) return;
+            
+            if (e.key === 'Enter') {
+                if (barcodeBuffer.trim().length >= 3) {
+                    onScanSuccess(barcodeBuffer.trim());
+                }
+                barcodeBuffer = "";
+            } else if (e.key && e.key.length === 1) {
+                barcodeBuffer += e.key;
+                clearTimeout(barcodeTimer);
+                barcodeTimer = setTimeout(function() {
+                    barcodeBuffer = "";
+                }, 400);
+            }
+        });
 
         // Fungsi menyalakan kamera
         function startCamera(facingMode) {
@@ -162,7 +243,7 @@
                 config, 
                 onScanSuccess
             ).catch(err => {
-                $('#scan_status').text('Gagal mengakses kamera. Pastikan izin kamera diberikan.').addClass('alert-danger d-block');
+                $('#scan_status').text('Gagal mengakses kamera. Jika menggunakan Barcode Scanner USB, arahkan dan tembak barcode langsung.').addClass('alert-warning d-block');
             });
         }
 

@@ -35,9 +35,104 @@ class GateAttendanceController extends Controller
         // Default pengaturan waktu jika belum diatur
         $limitTimeIn = $schoolSetting ? Carbon::parse($schoolSetting->time_late) : Carbon::parse('07:15:00');
         $timeOutStart = $schoolSetting ? Carbon::parse($schoolSetting->time_out) : Carbon::parse('15:00:00');
+        $mode = $request->input('mode', 'auto'); // 'auto', 'exit' (izin keluar), 'return' (kembali)
+
+        $studentData = [
+            'student' => $student,
+            'student_name' => $student->name,
+            'student_nis' => $student->nis,
+            'classroom' => $student->classroom->name ?? '-',
+        ];
 
         // ==========================================
-        // 1. PENGECEKAN IZIN KELUAR SEMENTARA
+        // KHUSUS MODE IZIN KELUAR SEMENTARA (DARI PIKET / MANUAL)
+        // ==========================================
+        if ($mode === 'exit') {
+            $existingExit = StudentExit::where('student_id', $student->id)
+                ->whereIn('status', ['Disetujui', 'Keluar'])
+                ->whereDate('created_at', $today)
+                ->first();
+
+            if ($existingExit && $existingExit->status === 'Keluar') {
+                return response()->json(array_merge([
+                    'success' => true,
+                    'message' => "Siswa {$student->name} sudah dalam status Izin Keluar.",
+                ], $studentData));
+            }
+
+            if ($existingExit && $existingExit->status === 'Disetujui') {
+                $existingExit->update([
+                    'status' => 'Keluar',
+                    'scanned_out_at' => $now
+                ]);
+            } else {
+                $existingExit = StudentExit::create([
+                    'student_id' => $student->id,
+                    'approved_by' => \Illuminate\Support\Facades\Auth::id() ?: $student->school_id,
+                    'reason' => $request->input('reason', 'Izin Keluar Sementara (Piket)'),
+                    'valid_until' => $now->copy()->addMinutes(60),
+                    'scanned_out_at' => $now,
+                    'status' => 'Keluar'
+                ]);
+            }
+
+            // Notifikasi WA
+            $pesan = "*PEMBERITAHUAN IZIN KELUAR*\n\nAnanda *{$student->name}* telah keluar area sekolah pada pukul *" . $now->format('H:i') . "*.\n\nAlasan: {$existingExit->reason}\nBatas Izin: " . $existingExit->valid_until->format('H:i') . "\n\nMohon pantau aktivitas ananda.";
+            $this->sendWhatsApp($student->parent_phone, $pesan, $schoolSetting->fonnte_token ?? null);
+
+            return response()->json(array_merge([
+                'success' => true,
+                'message' => "Izin Keluar Sementara Dikonfirmasi ({$existingExit->reason})",
+            ], $studentData));
+        }
+
+        // ==========================================
+        // KHUSUS MODE KEMBALI DARI IZIN
+        // ==========================================
+        if ($mode === 'return') {
+            $activeExit = StudentExit::where('student_id', $student->id)
+                ->where('status', 'Keluar')
+                ->whereDate('created_at', $today)
+                ->first();
+
+            if (!$activeExit) {
+                // Cek apakah baru saja discan kembali (anti double-scan)
+                $justReturned = StudentExit::where('student_id', $student->id)
+                    ->whereDate('created_at', $today)
+                    ->whereIn('status', ['Kembali', 'Terlambat'])
+                    ->where('scanned_in_at', '>=', $now->copy()->subMinutes(5))
+                    ->first();
+
+                if ($justReturned) {
+                    return response()->json(array_merge([
+                        'success' => true,
+                        'message' => "Siswa {$student->name} sudah tercatat kembali pada pukul " . Carbon::parse($justReturned->scanned_in_at)->format('H:i') . ". Pindaian berulang diabaikan.",
+                    ], $studentData));
+                }
+
+                return response()->json(array_merge([
+                    'success' => false,
+                    'message' => "Tidak ada catatan izin keluar aktif yang sedang berlangsung untuk siswa ini.",
+                ], $studentData), 422);
+            }
+
+            $statusAkhir = $now->greaterThan($activeExit->valid_until) ? 'Terlambat' : 'Kembali';
+            $activeExit->update([
+                'status' => $statusAkhir,
+                'scanned_in_at' => $now
+            ]);
+
+            $pesan = "*PEMBERITAHUAN KEMBALI*\n\nAnanda *{$student->name}* telah kembali memasuki area sekolah pada pukul *" . $now->format('H:i') . "*.\n\nTerima kasih.";
+            $this->sendWhatsApp($student->parent_phone, $pesan, $schoolSetting->fonnte_token ?? null);
+
+            return response()->json(array_merge([
+                'success' => true,
+                'message' => "Siswa Kembali ke Sekolah ({$statusAkhir})",
+            ], $studentData));
+        }
+
+        // ==========================================
+        // MODE AUTO: 1. PENGECEKAN IZIN KELUAR SEMENTARA
         // ==========================================
         $activeExit = StudentExit::where('student_id', $student->id)
             ->whereIn('status', ['Disetujui', 'Keluar'])
@@ -46,21 +141,39 @@ class GateAttendanceController extends Controller
 
         if ($activeExit) {
             if ($activeExit->status == 'Disetujui') {
+                // Cek apakah izin ini adalah izin pulang penuh (Sampai Pulang Sekolah / valid_until >= 23:50)
+                $isValidUntilEndOfDay = Carbon::parse($activeExit->valid_until)->format('H:i') >= '23:50';
+
                 $activeExit->update([
                     'status' => 'Keluar', 
                     'scanned_out_at' => $now
                 ]);
+
+                // Hanya jika izin pulang sekolah penuh, catat absen pulang
+                if ($isValidUntilEndOfDay) {
+                    GateAttendance::updateOrCreate(
+                        ['student_id' => $student->id, 'date' => $today],
+                        ['school_id' => $student->school_id, 'scan_out' => $now->format('H:i:s')]
+                    );
+                }
                 
                 $pesan = "*PEMBERITAHUAN IZIN KELUAR*\n\nAnanda *{$student->name}* telah keluar area sekolah pada pukul *" . $now->format('H:i') . "*.\n\nAlasan: {$activeExit->reason}\nBatas Izin: " . $activeExit->valid_until->format('H:i') . "\n\nMohon pantau aktivitas ananda.";
                 $this->sendWhatsApp($student->parent_phone, $pesan, $schoolSetting->fonnte_token ?? null);
 
-                return response()->json([
+                return response()->json(array_merge([
                     'success' => true, 
                     'message' => "Izin Keluar Dikonfirmasi ({$activeExit->reason})", 
-                    'student' => $student
-                ]);
+                ], $studentData));
 
             } elseif ($activeExit->status == 'Keluar') {
+                // Mencegah double scan saat keluar (misal kartu terbaca 2x berturut-turut dalam 15 detik)
+                if ($activeExit->scanned_out_at && abs($now->diffInSeconds(Carbon::parse($activeExit->scanned_out_at))) < 15) {
+                    return response()->json(array_merge([
+                        'success' => true, 
+                        'message' => "Izin keluar sudah tercatat pada pukul " . Carbon::parse($activeExit->scanned_out_at)->format('H:i:s') . ". Pindaian berulang diabaikan.", 
+                    ], $studentData));
+                }
+
                 $statusAkhir = $now->greaterThan($activeExit->valid_until) ? 'Terlambat' : 'Kembali';
                 
                 $activeExit->update([
@@ -71,12 +184,27 @@ class GateAttendanceController extends Controller
                 $pesan = "*PEMBERITAHUAN KEMBALI*\n\nAnanda *{$student->name}* telah kembali memasuki area sekolah pada pukul *" . $now->format('H:i') . "*.\n\nTerima kasih.";
                 $this->sendWhatsApp($student->parent_phone, $pesan, $schoolSetting->fonnte_token ?? null);
 
-                return response()->json([
+                return response()->json(array_merge([
                     'success' => true, 
-                    'message' => "Siswa Kembali ke Sekolah", 
-                    'student' => $student
-                ]);
+                    'message' => "Siswa Kembali ke Sekolah ({$statusAkhir})", 
+                ], $studentData));
             }
+        }
+
+        // ==========================================
+        // ANTI DOUBLE-SCAN: CEK SISWA BARU KEMBALI DARI IZIN
+        // ==========================================
+        $recentExit = StudentExit::where('student_id', $student->id)
+            ->whereDate('created_at', $today)
+            ->whereIn('status', ['Kembali', 'Terlambat'])
+            ->where('scanned_in_at', '>=', $now->copy()->subMinutes(5))
+            ->first();
+
+        if ($recentExit) {
+            return response()->json(array_merge([
+                'success' => true,
+                'message' => "Siswa sudah tercatat kembali ke sekolah pada pukul " . Carbon::parse($recentExit->scanned_in_at)->format('H:i') . ". Pindaian berulang diabaikan.",
+            ], $studentData));
         }
 
         // ==========================================
@@ -118,18 +246,34 @@ class GateAttendanceController extends Controller
                 }
             }
 
-            return response()->json(['success' => true, 'message' => "Absen Masuk Berhasil ({$status})", 'student' => $student]);
+            return response()->json(array_merge([
+                'success' => true, 
+                'message' => "Absen Masuk Berhasil ({$status})", 
+            ], $studentData));
 
         } else {
             // Proses Absen Pulang
             if ($attendance->scan_out) {
-                return response()->json(['success' => false, 'message' => 'Siswa ini sudah melakukan absen pulang sebelumnya.']);
+                return response()->json(array_merge([
+                    'success' => false, 
+                    'message' => 'Siswa ini sudah melakukan absen pulang sebelumnya pada pukul ' . substr($attendance->scan_out, 0, 5) . '.',
+                ], $studentData));
             }
 
-            // Tolak jika belum jam pulang (Opsional, matikan baris di bawah ini jika boleh pulang cepat tanpa izin)
-            // if ($now->lessThan($timeOutStart)) {
-            //     return response()->json(['success' => false, 'message' => 'Belum waktunya jam pulang.']);
-            // }
+            // ========================================================
+            // ANTI DOUBLE-SCAN: Mencegah scan kedua kali langsung pulang
+            // ========================================================
+            if ($attendance->scan_in) {
+                $scanInTime = Carbon::parse($attendance->date . ' ' . $attendance->scan_in);
+                $diffMinutes = abs($now->diffInMinutes($scanInTime));
+
+                if ($diffMinutes < 5) {
+                    return response()->json(array_merge([
+                        'success' => true,
+                        'message' => "Siswa sudah tercatat absen masuk pada pukul " . $scanInTime->format('H:i') . ". Pindaian berulang diabaikan.",
+                    ], $studentData));
+                }
+            }
 
             $attendance->update([
                 'scan_out' => $now->format('H:i:s')
@@ -156,7 +300,10 @@ class GateAttendanceController extends Controller
                 }
             }
 
-            return response()->json(['success' => true, 'message' => 'Absen Pulang Berhasil', 'student' => $student]);
+            return response()->json(array_merge([
+                'success' => true, 
+                'message' => 'Absen Pulang Berhasil', 
+            ], $studentData));
         }
     }
 

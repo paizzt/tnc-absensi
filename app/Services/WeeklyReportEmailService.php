@@ -6,6 +6,7 @@ use App\Models\Student;
 use App\Models\GateAttendance;
 use App\Models\ClassAttendance;
 use App\Models\PermissionRequest;
+use App\Models\StudentExit;
 use App\Models\SchoolSetting;
 use App\Mail\WeeklyAttendanceReportMail;
 use Illuminate\Support\Facades\Mail;
@@ -60,6 +61,14 @@ class WeeklyReportEmailService
             ->get()
             ->keyBy('date');
 
+        // Ambil Izin Keluar Sementara
+        $exitRecords = StudentExit::where('student_id', $student->id)
+            ->whereBetween(\Illuminate\Support\Facades\DB::raw('DATE(created_at)'), [$startStr, $endStr])
+            ->get()
+            ->groupBy(function($item) {
+                return $item->created_at->format('Y-m-d');
+            });
+
         $period = CarbonPeriod::create($startDate, $endDate);
 
         $dailyRecords = [];
@@ -85,9 +94,48 @@ class WeeklyReportEmailService
             $gate = $gateRecords->get($dateStr);
             $classes = $classRecords->get($dateStr) ?? collect();
             $permission = $permissionRecords->get($dateStr);
+            $exitsToday = $exitRecords->get($dateStr) ?? collect();
 
             $scanIn = $gate && $gate->scan_in ? substr($gate->scan_in, 0, 5) : '-';
             $scanOut = $gate && $gate->scan_out ? substr($gate->scan_out, 0, 5) : '-';
+
+            // Filter 1: Mencegah double scan (jika scan_out terisi dalam 5 menit setelah scan_in)
+            if ($scanIn !== '-' && $scanOut !== '-' && $gate) {
+                $inTime = Carbon::parse($dateStr . ' ' . $gate->scan_in);
+                $outTime = Carbon::parse($dateStr . ' ' . $gate->scan_out);
+                if (abs($outTime->diffInMinutes($inTime)) <= 5) {
+                    $scanOut = '-';
+                }
+            }
+
+            // Filter 2: Mencegah izin keluar sementara terbaca sebagai absen pulang
+            if ($scanOut !== '-' && $exitsToday->isNotEmpty() && $gate) {
+                $outTime = Carbon::parse($dateStr . ' ' . $gate->scan_out);
+                $hasTemporaryExit = $exitsToday->contains(function($ex) {
+                    $validUntilTime = Carbon::parse($ex->valid_until)->format('H:i');
+                    return $validUntilTime < '23:50';
+                });
+
+                if ($hasTemporaryExit) {
+                    $isExitEvent = $exitsToday->contains(function($ex) use ($outTime) {
+                        $scannedOut = $ex->scanned_out_at ? Carbon::parse($ex->scanned_out_at) : null;
+                        $scannedIn = $ex->scanned_in_at ? Carbon::parse($ex->scanned_in_at) : null;
+                        return ($scannedOut && abs($outTime->diffInMinutes($scannedOut)) <= 5) ||
+                               ($scannedIn && abs($outTime->diffInMinutes($scannedIn)) <= 5);
+                    });
+
+                    $returnedBeforeDismissal = false;
+                    if ($setting && $setting->time_out && $outTime->format('H:i:s') < $setting->time_out) {
+                        if ($exitsToday->contains(fn($ex) => in_array($ex->status, ['Kembali', 'Terlambat', 'Keluar']))) {
+                            $returnedBeforeDismissal = true;
+                        }
+                    }
+
+                    if ($isExitEvent || $returnedBeforeDismissal) {
+                        $scanOut = '-';
+                    }
+                }
+            }
 
             // Ringkasan status kelas
             $classSummary = '-';

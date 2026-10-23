@@ -15,14 +15,20 @@ class StudentExitController extends Controller
     {
         $teacher = Auth::user();
         
-        if ($teacher->hasRole('Super Admin')) {
-            $students = Student::orderBy('name')->get();
+        if ($teacher->hasRole('Super Admin') || $teacher->hasRole('Admin Sekolah') || $teacher->hasRole('Petugas Piket')) {
+            $studentsQuery = Student::where('is_active', true);
+            if ($teacher->school_id && !$teacher->hasRole('Super Admin')) {
+                $studentsQuery->where('school_id', $teacher->school_id);
+            }
+            $students = $studentsQuery->orderBy('name')->get();
+
             $exits = StudentExit::with('student')
                 ->whereDate('created_at', Carbon::today())
+                ->whereIn('student_id', $students->pluck('id'))
                 ->orderBy('created_at', 'desc')
                 ->get();
                 
-            $classroom = (object) ['name' => 'Semua Kelas (Super Admin)'];
+            $classroom = (object) ['name' => 'Semua Kelas (' . ($teacher->getRoleNames()->first() ?? 'Petugas') . ')'];
             
             return view('teacher.exits.index', compact('classroom', 'students', 'exits'));
         }
