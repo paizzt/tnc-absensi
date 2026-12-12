@@ -14,7 +14,7 @@
 
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+            <x-icon name="check-circle" :size="18" class="me-2" /> {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
@@ -24,7 +24,7 @@
         <div class="card-body p-3">
             <form action="{{ route('admin.classrooms.index') }}" method="GET" class="d-flex align-items-center">
                 <label class="fw-semibold text-primary me-3 mb-0" style="white-space: nowrap;">
-                    <i class="bi bi-buildings me-1"></i> Filter Sekolah:
+                    <x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:
                 </label>
                 <select name="school_id" class="form-select border-primary" onchange="this.form.submit()" style="max-width: 400px;">
                     <option value="">-- Pilih Sekolah --</option>
@@ -62,9 +62,9 @@
                             </td>
                             <td class="px-4 py-3">
                                 @if($class->homeroomTeacher)
-                                    <div class="fw-medium text-dark"><i class="bi bi-person-badge text-primary me-1"></i> {{ $class->homeroomTeacher->name }}</div>
+                                    <div class="fw-medium text-dark"><x-icon name="id-card" :size="16" class="text-primary me-1" /> {{ $class->homeroomTeacher->name }}</div>
                                 @else
-                                    <span class="text-danger small"><i class="bi bi-exclamation-circle me-1"></i> Belum ditugaskan</span>
+                                    <span class="text-danger small"><x-icon name="alert-circle" :size="15" class="me-1" /> Belum ditugaskan</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-end">
@@ -117,7 +117,7 @@
                         @empty
                         <tr>
                             <td colspan="4" class="px-4 py-5 text-center">
-                                <div class="text-neutral mb-3"><i class="bi bi-door-open fs-1 text-opacity-50"></i></div>
+                                <div class="text-neutral mb-3"><x-icon name="classroom" :size="40" class="opacity-50" /></div>
                                 <h6 class="fw-bold text-dark">Belum Ada Data Kelas</h6>
                             </td>
                         </tr>

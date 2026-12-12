@@ -16,7 +16,7 @@
         <div class="card-body p-3">
             <form action="{{ route('admin.analytics.index') }}" method="GET" class="d-flex align-items-center">
                 <label class="fw-semibold text-primary me-3 mb-0" style="white-space: nowrap;">
-                    <i class="bi bi-buildings me-1"></i> Filter Sekolah:
+                    <x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:
                 </label>
                 <select name="school_id" class="form-select border-primary" onchange="this.form.submit()" style="max-width: 400px;">
                     <option value="">-- Pilih Sekolah --</option>
@@ -36,7 +36,7 @@
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
-                    <h6 class="fw-bold text-dark"><i class="bi bi-graph-up text-primary me-2"></i> Tren Kehadiran (7 Hari Terakhir)</h6>
+                    <h6 class="fw-bold text-dark"><x-icon name="trend" :size="18" class="text-primary me-2" /> Tren Kehadiran (7 Hari Terakhir)</h6>
                 </div>
                 <div class="card-body">
                     <div style="height: 300px; width: 100%;">
@@ -50,7 +50,7 @@
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
-                    <h6 class="fw-bold text-dark"><i class="bi bi-pie-chart-fill text-success me-2"></i> Kehadiran Hari Ini</h6>
+                    <h6 class="fw-bold text-dark"><x-icon name="pie-chart" :size="18" class="text-success me-2" /> Kehadiran Hari Ini</h6>
                 </div>
                 <div class="card-body d-flex justify-content-center align-items-center">
                     <div style="height: 250px; width: 100%;">
@@ -64,7 +64,7 @@
         <div class="col-12">
             <div class="card border-0 shadow-sm rounded-4">
                 <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
-                    <h6 class="fw-bold text-dark"><i class="bi bi-bar-chart-fill text-warning me-2"></i> Distribusi Siswa per Kelas</h6>
+                    <h6 class="fw-bold text-dark"><x-icon name="chart" :size="18" class="text-warning me-2" /> Distribusi Siswa per Kelas</h6>
                 </div>
                 <div class="card-body">
                     <div style="height: 350px; width: 100%;">

@@ -30,6 +30,7 @@
         if ($canSeeSchoolOps) {
             $absensiItems[] = [
                 'label' => 'Scan Gerbang',
+                'icon' => 'qr-scan',
                 'route' => route('admin.attendances.gate'),
                 'active' => request()->routeIs('admin.attendances.*'),
             ];
@@ -37,6 +38,7 @@
         if ($canTeachNav) {
             $absensiItems[] = [
                 'label' => 'Jadwal Mengajar',
+                'icon' => 'clipboard-check',
                 'route' => route('teacher.attendances.index'),
                 'active' => request()->routeIs('teacher.attendances.*'),
             ];
@@ -46,11 +48,13 @@
         if ($canSeePermissionsNav) {
             $pengajuanItems[] = [
                 'label' => 'Validasi Izin Siswa',
+                'icon' => 'mail-check',
                 'route' => route('teacher.permissions.index'),
                 'active' => request()->routeIs('teacher.permissions.*'),
             ];
             $pengajuanItems[] = [
                 'label' => 'Izin Keluar',
+                'icon' => 'door',
                 'route' => route('teacher.exits.index'),
                 'active' => request()->routeIs('teacher.exits.*'),
             ];
@@ -58,6 +62,7 @@
         if ($canSeeBkNav) {
             $pengajuanItems[] = [
                 'label' => 'Evaluasi & Surat SP',
+                'icon' => 'shield-alert',
                 'route' => route('bk.dashboard'),
                 'active' => request()->routeIs('bk.*'),
             ];
@@ -67,11 +72,13 @@
         if ($canSeeReports) {
             $laporanItems[] = [
                 'label' => 'Analitik Data',
+                'icon' => 'trend',
                 'route' => route('admin.analytics.index'),
                 'active' => request()->routeIs('admin.analytics.*'),
             ];
             $laporanItems[] = [
                 'label' => 'Export Laporan',
+                'icon' => 'spreadsheet',
                 'route' => route('admin.reports.index'),
                 'active' => request()->routeIs('admin.reports.*'),
             ];
@@ -81,21 +88,25 @@
         if ($canSeeSchoolOps) {
             $akademikItems[] = [
                 'label' => 'Data Siswa',
+                'icon' => 'id-card',
                 'route' => route('admin.students.index'),
                 'active' => request()->routeIs('admin.students.*'),
             ];
             $akademikItems[] = [
                 'label' => 'Jadwal Pelajaran',
+                'icon' => 'calendar',
                 'route' => route('admin.schedules.index'),
                 'active' => request()->routeIs('admin.schedules.*'),
             ];
             $akademikItems[] = [
                 'label' => 'Master Kelas',
+                'icon' => 'classroom',
                 'route' => route('admin.classrooms.index'),
                 'active' => request()->routeIs('admin.classrooms.*'),
             ];
             $akademikItems[] = [
                 'label' => 'Master Mapel',
+                'icon' => 'book',
                 'route' => route('admin.subjects.index'),
                 'active' => request()->routeIs('admin.subjects.*'),
             ];
@@ -105,11 +116,13 @@
         if ($canSeeAdminMaster) {
             $manajemenItems[] = [
                 'label' => 'Profil Sekolah',
+                'icon' => 'building',
                 'route' => route('schools.index'),
                 'active' => request()->routeIs('schools.*'),
             ];
             $manajemenItems[] = [
                 'label' => 'Data Pengguna',
+                'icon' => 'users',
                 'route' => route('users.index'),
                 'active' => request()->routeIs('users.*'),
             ];
@@ -117,6 +130,7 @@
         if ($isSuperAdminNav) {
             $manajemenItems[] = [
                 'label' => 'Manajemen Iklan',
+                'icon' => 'image',
                 'route' => route('banners.index'),
                 'active' => request()->routeIs('banners.*'),
             ];
@@ -124,6 +138,7 @@
         if ($canSeeSchoolOps) {
             $manajemenItems[] = [
                 'label' => 'Pengaturan Sekolah',
+                'icon' => 'sliders',
                 'route' => route('admin.settings.index'),
                 'active' => request()->routeIs('admin.settings.*'),
             ];
@@ -505,6 +520,7 @@
         .sidebar-sublink {
             display: flex;
             align-items: center;
+            gap: 0.65rem;
             min-height: 44px;
             padding: 0.45rem 0.85rem;
             border-radius: var(--radius-md);
@@ -515,8 +531,17 @@
             transition: background-color 0.15s ease, color 0.15s ease;
         }
 
+        .sidebar-sublink .sub-svg-icon {
+            color: var(--ink-600);
+            transition: color 0.15s ease;
+        }
+
         .sidebar-sublink:hover {
             background-color: #F1F5F9;
+            color: var(--ink-900);
+        }
+
+        .sidebar-sublink:hover .sub-svg-icon {
             color: var(--ink-900);
         }
 
@@ -528,6 +553,10 @@
             background-color: var(--primary-soft);
             color: var(--primary-hover);
             font-weight: 700;
+        }
+
+        .sidebar-sublink.active .sub-svg-icon {
+            color: var(--primary-hover);
         }
 
         /* Sidebar Profile Footer */
@@ -730,7 +759,7 @@
             border: 1px solid var(--border-subtle);
         }
 
-        .topbar-clock i {
+        .topbar-clock svg {
             color: var(--primary);
         }
 
@@ -862,7 +891,7 @@
                 </div>
             </a>
             <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Tutup menu navigasi">
-                <i class="bi bi-x-lg" aria-hidden="true"></i>
+                <x-icon name="close" :size="18" />
             </button>
         </div>
 
@@ -876,12 +905,7 @@
                        aria-label="Dashboard"
                        title="Dashboard">
                         <span class="sidebar-item-lead">
-                            <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="3.5" y="3.5" width="7" height="7" rx="1.75"/>
-                                <rect x="13.5" y="3.5" width="7" height="7" rx="1.75"/>
-                                <rect x="3.5" y="13.5" width="7" height="7" rx="1.75"/>
-                                <rect x="13.5" y="13.5" width="7" height="7" rx="1.75"/>
-                            </svg>
+                            <x-icon name="dashboard" :size="22" class="nav-svg-icon" />
                             <span class="nav-text">Dashboard</span>
                         </span>
                     </a>
@@ -897,41 +921,7 @@
                                aria-label="{{ $singleItem['label'] }}"
                                title="{{ $singleItem['label'] }}">
                                 <span class="sidebar-item-lead">
-                                    @if($group['icon'] === 'camera')
-                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3a1.5 1.5 0 0 0 1.25-.67l.65-.98A1.5 1.5 0 0 1 10.95 3.7h2.1a1.5 1.5 0 0 1 1.25.65l.65.98a1.5 1.5 0 0 0 1.25.67h1.3A2.5 2.5 0 0 1 20 8.5v8.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17V8.5Z"/>
-                                            <circle cx="12" cy="12.5" r="3.25"/>
-                                        </svg>
-                                    @elseif($group['icon'] === 'document')
-                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5L14 3.5Z"/>
-                                            <path d="M14 3.5V8.5h5"/>
-                                            <path d="M9 12.5h6"/>
-                                            <path d="M9 16h4"/>
-                                        </svg>
-                                    @elseif($group['icon'] === 'chart')
-                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <rect x="4" y="4" width="16" height="16" rx="2.5"/>
-                                            <path d="M8.5 15.5v-3.5"/>
-                                            <path d="M12 15.5v-7"/>
-                                            <path d="M15.5 15.5v-5"/>
-                                        </svg>
-                                    @elseif($group['icon'] === 'institution')
-                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M3.5 9.5 12 4l8.5 5.5H3.5Z"/>
-                                            <path d="M6 10v7.5"/>
-                                            <path d="M10 10v7.5"/>
-                                            <path d="M14 10v7.5"/>
-                                            <path d="M18 10v7.5"/>
-                                            <path d="M3.5 19.5h17"/>
-                                        </svg>
-                                    @else
-                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <ellipse cx="12" cy="6" rx="7.5" ry="2.75"/>
-                                            <path d="M4.5 6v6c0 1.52 3.36 2.75 7.5 2.75s7.5-1.23 7.5-2.75V6"/>
-                                            <path d="M4.5 12v6c0 1.52 3.36 2.75 7.5 2.75s7.5-1.23 7.5-2.75v-6"/>
-                                        </svg>
-                                    @endif
+                                    <x-icon :name="$group['icon']" :size="22" class="nav-svg-icon" />
                                     <span class="nav-text">{{ $singleItem['label'] }}</span>
                                 </span>
                             </a>
@@ -946,46 +936,10 @@
                                 title="{{ $group['label'] }}"
                             >
                                 <span class="sidebar-item-lead">
-                                    @if($group['icon'] === 'camera')
-                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3a1.5 1.5 0 0 0 1.25-.67l.65-.98A1.5 1.5 0 0 1 10.95 3.7h2.1a1.5 1.5 0 0 1 1.25.65l.65.98a1.5 1.5 0 0 0 1.25.67h1.3A2.5 2.5 0 0 1 20 8.5v8.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17V8.5Z"/>
-                                            <circle cx="12" cy="12.5" r="3.25"/>
-                                        </svg>
-                                    @elseif($group['icon'] === 'document')
-                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5L14 3.5Z"/>
-                                            <path d="M14 3.5V8.5h5"/>
-                                            <path d="M9 12.5h6"/>
-                                            <path d="M9 16h4"/>
-                                        </svg>
-                                    @elseif($group['icon'] === 'chart')
-                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <rect x="4" y="4" width="16" height="16" rx="2.5"/>
-                                            <path d="M8.5 15.5v-3.5"/>
-                                            <path d="M12 15.5v-7"/>
-                                            <path d="M15.5 15.5v-5"/>
-                                        </svg>
-                                    @elseif($group['icon'] === 'institution')
-                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M3.5 9.5 12 4l8.5 5.5H3.5Z"/>
-                                            <path d="M6 10v7.5"/>
-                                            <path d="M10 10v7.5"/>
-                                            <path d="M14 10v7.5"/>
-                                            <path d="M18 10v7.5"/>
-                                            <path d="M3.5 19.5h17"/>
-                                        </svg>
-                                    @else
-                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <ellipse cx="12" cy="6" rx="7.5" ry="2.75"/>
-                                            <path d="M4.5 6v6c0 1.52 3.36 2.75 7.5 2.75s7.5-1.23 7.5-2.75V6"/>
-                                            <path d="M4.5 12v6c0 1.52 3.36 2.75 7.5 2.75s7.5-1.23 7.5-2.75v-6"/>
-                                        </svg>
-                                    @endif
+                                    <x-icon :name="$group['icon']" :size="22" class="nav-svg-icon" />
                                     <span class="nav-text">{{ $group['label'] }}</span>
                                 </span>
-                                <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="m6 9 6 6 6-6"/>
-                                </svg>
+                                <x-icon name="chevron-down" :size="17" class="nav-chevron" />
                             </button>
 
                             <ul class="sidebar-submenu {{ $group['active'] ? 'open' : '' }}" id="submenu-{{ $group['id'] }}">
@@ -994,7 +948,8 @@
                                         <a href="{{ $item['route'] }}"
                                            class="sidebar-sublink {{ $item['active'] ? 'active' : '' }}"
                                            @if($item['active']) aria-current="page" @endif>
-                                            {{ $item['label'] }}
+                                            <x-icon :name="$item['icon']" :size="18" class="sub-svg-icon" />
+                                            <span>{{ $item['label'] }}</span>
                                         </a>
                                     </li>
                                 @endforeach
@@ -1029,7 +984,7 @@
                     aria-label="Buka atau tutup menu navigasi"
                     title="Buka atau tutup menu navigasi"
                 >
-                    <i class="bi bi-list" aria-hidden="true"></i>
+                    <x-icon name="menu" :size="20" />
                     <span class="toggle-label-mobile">Menu</span>
                 </button>
                 <div class="topbar-title">@yield('title')</div>
@@ -1037,13 +992,13 @@
 
             <div class="topbar-right">
                 <div class="topbar-clock tabular-nums" aria-label="Waktu Indonesia Tengah">
-                    <i class="bi bi-clock" aria-hidden="true"></i>
+                    <x-icon name="clock" :size="16" />
                     <span id="topbarWitaClock">{{ \Carbon\Carbon::now()->format('H:i:s') }} WITA</span>
                 </div>
                 <form action="{{ route('logout') }}" method="POST" class="d-inline">
                     @csrf
                     <button type="submit" class="btn-logout">
-                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                        <x-icon name="logout" :size="16" />
                         <span>Keluar</span>
                     </button>
                 </form>

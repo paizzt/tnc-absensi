@@ -14,14 +14,14 @@
 
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+            <x-icon name="check-circle" :size="18" class="me-2" /> {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
     
     @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
+            <x-icon name="alert-triangle" :size="18" class="me-2" /> {{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
@@ -32,7 +32,7 @@
         <div class="card-body p-3">
             <form action="{{ route('users.index') }}" method="GET" class="d-flex align-items-center">
                 <label class="fw-semibold text-primary me-3 mb-0" style="white-space: nowrap;">
-                    <i class="bi bi-buildings me-1"></i> Filter Sekolah:
+                    <x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:
                 </label>
                 <select name="school_id" class="form-select border-primary" onchange="this.form.submit()" style="max-width: 400px;">
                     <option value="">-- Semua Sekolah --</option>
@@ -64,7 +64,7 @@
                         <tr>
                             <td class="px-4 py-3">
                                 <div class="fw-bold text-dark">{{ $u->name }}</div>
-                                <div class="small text-neutral"><i class="bi bi-envelope me-1"></i>{{ $u->email }}</div>
+                                <div class="small text-neutral"><x-icon name="mail" :size="15" class="me-1" />{{ $u->email }}</div>
                             </td>
                             <td class="px-4 py-3">
                                 @foreach($u->roles as $role)
@@ -108,7 +108,7 @@
                         @empty
                         <tr>
                             <td colspan="4" class="px-4 py-5 text-center text-neutral">
-                                <div class="mb-3"><i class="bi bi-people fs-1 text-opacity-50"></i></div>
+                                <div class="mb-3"><x-icon name="users" :size="40" class="opacity-50" /></div>
                                 <h6 class="fw-bold text-dark">Belum Ada Data Pengguna</h6>
                                 <p class="small text-neutral mb-0">Silakan tambahkan akun pengguna baru.</p>
                             </td>

@@ -33,7 +33,7 @@
     <div class="card border-0 shadow-sm rounded-3 mb-4 bg-light">
         <div class="card-body p-3">
             <form action="{{ route('admin.subjects.index') }}" method="GET" class="d-flex align-items-center">
-                <label class="fw-semibold text-primary me-3 mb-0" style="white-space: nowrap;"><i class="bi bi-buildings"></i> Filter Sekolah:</label>
+                <label class="fw-semibold text-primary me-3 mb-0" style="white-space: nowrap;"><x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:</label>
                 <select name="school_id" class="form-select border-primary" onchange="this.form.submit()" style="max-width: 400px;">
                     <option value="">-- Pilih Sekolah --</option>
                     @foreach($schools as $school)

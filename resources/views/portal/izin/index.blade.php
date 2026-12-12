@@ -30,10 +30,10 @@
         </div>
 
         @if(session('success'))
-            <div class="alert alert-success small py-2"><i class="bi bi-check-circle-fill me-1"></i> {{ session('success') }}</div>
+            <div class="alert alert-success small py-2"><x-icon name="check-circle" :size="16" class="me-1" /> {{ session('success') }}</div>
         @endif
         @if(session('error'))
-            <div class="alert alert-danger small py-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> {{ session('error') }}</div>
+            <div class="alert alert-danger small py-2"><x-icon name="alert-triangle" :size="16" class="me-1" /> {{ session('error') }}</div>
         @endif
 
         <ul class="nav nav-pills nav-fill mb-4 p-1 bg-light rounded" id="pills-tab" role="tablist">
@@ -67,7 +67,7 @@
                     <div class="mb-4">
                         <label class="form-label text-dark fw-semibold small">Nomor Induk Siswa (NIS)</label>
                         <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-person-vcard text-muted"></i></span>
+                            <span class="input-group-text bg-light border-end-0"><x-icon name="id-card" :size="18" class="text-muted" /></span>
                             <input type="text" class="form-control border-start-0" name="identifier" required placeholder="Contoh: 101234">
                         </div>
                     </div>

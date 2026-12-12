@@ -16,19 +16,19 @@
 
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+            <x-icon name="check-circle" :size="18" class="me-2" /> {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
     @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
+            <x-icon name="alert-triangle" :size="18" class="me-2" /> {{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
     @if($errors->any())
         <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i> <strong>Terjadi Kesalahan:</strong>
+            <x-icon name="alert-triangle" :size="18" class="me-2" /> <strong>Terjadi Kesalahan:</strong>
             <ul class="mb-0 mt-1">
                 @foreach($errors->all() as $err)
                     <li>{{ $err }}</li>
@@ -40,7 +40,7 @@
 
     <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
         <div class="card-header bg-white border-bottom py-3">
-            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-clock-history text-primary me-2"></i>Riwayat Izin Keluar Hari Ini</h6>
+            <h6 class="mb-0 fw-bold text-dark"><x-icon name="clock" :size="18" class="text-primary me-2" />Riwayat Izin Keluar Hari Ini</h6>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -61,24 +61,24 @@
                             <td class="px-4 py-3 fw-medium text-dark">{{ $exit->student->name }}</td>
                             <td class="px-4 py-3 text-neutral small">{{ $exit->reason }}</td>
                             <td class="px-4 py-3">
-                                <span class="badge bg-light text-dark border"><i class="bi bi-stopwatch text-danger me-1"></i> {{ $exit->valid_until->format('H:i') }}</span>
+                                <span class="badge bg-light text-dark border"><x-icon name="stopwatch" :size="15" class="text-danger me-1" /> {{ $exit->valid_until->format('H:i') }}</span>
                             </td>
                             <td class="px-4 py-3">
                                 @if($exit->status == 'Disetujui')
-                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-2 py-1"><i class="bi bi-person-walking me-1"></i> Menuju Gerbang</span>
+                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-2 py-1"><x-icon name="walk-out" :size="15" class="me-1" /> Menuju Gerbang</span>
                                 @elseif($exit->status == 'Keluar')
-                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning-subtle px-2 py-1"><i class="bi bi-sign-turn-right me-1"></i> Sedang di Luar</span>
+                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning-subtle px-2 py-1"><x-icon name="door" :size="15" class="me-1" /> Sedang di Luar</span>
                                 @elseif($exit->status == 'Kembali')
-                                    <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1"><i class="bi bi-check2-all me-1"></i> Telah Kembali</span>
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1"><x-icon name="check-all" :size="15" class="me-1" /> Telah Kembali</span>
                                 @else
-                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle px-2 py-1"><i class="bi bi-exclamation-octagon me-1"></i> Terlambat Kembali</span>
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle px-2 py-1"><x-icon name="alert-circle" :size="15" class="me-1" /> Terlambat Kembali</span>
                                 @endif
                             </td>
                         </tr>
                         @empty
                         <tr>
                             <td colspan="5" class="px-4 py-5 text-center text-neutral">
-                                <i class="bi bi-inbox fs-1 text-opacity-50 d-block mb-2"></i>
+                                <x-icon name="inbox" :size="40" class="opacity-50 d-block mx-auto mb-2" />
                                 Belum ada siswa yang meminta izin keluar hari ini.
                             </td>
                         </tr>

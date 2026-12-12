@@ -22,7 +22,7 @@
     <div class="card border-0 shadow-sm rounded-3 mb-4 bg-light">
         <div class="card-body p-3">
             <form action="{{ route('admin.settings.index') }}" method="GET" class="d-flex align-items-center">
-                <label class="fw-semibold text-primary me-3 mb-0" style="white-space: nowrap;"><i class="bi bi-buildings"></i> Filter Sekolah:</label>
+                <label class="fw-semibold text-primary me-3 mb-0" style="white-space: nowrap;"><x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:</label>
                 <select name="school_id" class="form-select border-primary" onchange="this.form.submit()" style="max-width: 400px;">
                     <option value="">-- Pilih Sekolah --</option>
                     @foreach($schools as $school)
@@ -44,7 +44,7 @@
                 @method('PUT')
                 <input type="hidden" name="school_id" value="{{ $selectedSchoolId }}">
 
-                <h6 class="fw-bold text-dark mb-3 border-bottom pb-2"><i class="bi bi-clock"></i> Jam Operasional Absensi Gerbang</h6>
+                <h6 class="fw-bold text-dark mb-3 border-bottom pb-2"><x-icon name="clock" :size="18" class="me-1" /> Jam Operasional Absensi Gerbang</h6>
                 <div class="row mb-4">
                     <div class="col-md-4 mb-3 mb-md-0">
                         <label class="form-label text-neutral small fw-semibold">Jam Masuk (Buka Gerbang)</label>
@@ -63,7 +63,7 @@
                     </div>
                 </div>
 
-                <h6 class="fw-bold text-dark mb-3 border-bottom pb-2 mt-5"><i class="bi bi-calendar"></i> Konfigurasi Roster / Jadwal Pelajaran</h6>
+                <h6 class="fw-bold text-dark mb-3 border-bottom pb-2 mt-5"><x-icon name="calendar" :size="18" class="me-1" /> Konfigurasi Roster / Jadwal Pelajaran</h6>
                 <div class="row mb-4">
                     <div class="col-md-3 mb-3 mb-md-0">
                         <label class="form-label text-neutral small fw-semibold">Jumlah Hari Sekolah</label>
@@ -100,7 +100,7 @@
                     </div>
                 </div>
 
-                <h6 class="fw-bold text-dark mb-3 border-bottom pb-2 mt-5"><i class="bi bi-phone"></i> Notifikasi WhatsApp (Fonnte)</h6>
+                <h6 class="fw-bold text-dark mb-3 border-bottom pb-2 mt-5"><x-icon name="phone" :size="18" class="me-1" /> Notifikasi WhatsApp (Fonnte)</h6>
                 <div class="mb-3">
                     <div class="form-check form-switch fs-5">
                         <input class="form-check-input" type="checkbox" role="switch" id="notify_in" name="notify_in" value="1" {{ $setting->notify_in ? 'checked' : '' }}>
@@ -114,7 +114,7 @@
                     </div>
                 </div>
 
-                <h6 class="fw-bold text-dark mb-3 border-bottom pb-2 mt-5"><i class="bi bi-envelope"></i> Notifikasi Email</h6>
+                <h6 class="fw-bold text-dark mb-3 border-bottom pb-2 mt-5"><x-icon name="mail" :size="18" class="me-1" /> Notifikasi Email</h6>
                 <div class="mb-3">
                     <div class="form-check form-switch fs-5">
                         <input class="form-check-input" type="checkbox" role="switch" id="notify_in_email" name="notify_in_email" value="1" {{ $setting->notify_in_email ? 'checked' : '' }}>

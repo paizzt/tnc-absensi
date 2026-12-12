@@ -67,7 +67,10 @@
                 <label for="password" class="form-label text-neutral small fw-semibold">Kata Sandi Baru</label>
                 <div class="input-group">
                     <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" required>
-                    <button class="btn btn-outline-secondary" type="button" id="togglePassword"><i class="bi bi-eye"></i></button>
+                    <button class="btn btn-outline-secondary" type="button" id="togglePassword" aria-label="Tampilkan kata sandi">
+                        <x-icon name="eye" :size="18" class="icon-eye" />
+                        <x-icon name="eye-off" :size="18" class="icon-eye-off d-none" />
+                    </button>
                 </div>
             </div>
             
@@ -75,7 +78,10 @@
                 <label for="password-confirm" class="form-label text-neutral small fw-semibold">Konfirmasi Kata Sandi Baru</label>
                 <div class="input-group">
                     <input type="password" class="form-control" id="password-confirm" name="password_confirmation" required>
-                    <button class="btn btn-outline-secondary" type="button" id="togglePasswordConfirm"><i class="bi bi-eye"></i></button>
+                    <button class="btn btn-outline-secondary" type="button" id="togglePasswordConfirm" aria-label="Tampilkan konfirmasi kata sandi">
+                        <x-icon name="eye" :size="18" class="icon-eye" />
+                        <x-icon name="eye-off" :size="18" class="icon-eye-off d-none" />
+                    </button>
                 </div>
             </div>
             <button type="submit" class="btn btn-primary w-100 py-2 mb-3">Simpan</button>
@@ -86,19 +92,14 @@
         const setupToggle = (toggleId, inputId) => {
             const toggle = document.querySelector(toggleId);
             const input = document.querySelector(inputId);
-            const icon = toggle.querySelector('i');
+            const iconEye = toggle.querySelector('.icon-eye');
+            const iconEyeOff = toggle.querySelector('.icon-eye-off');
 
-            toggle.addEventListener('click', function (e) {
-                const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
-                input.setAttribute('type', type);
-                
-                if (type === 'text') {
-                    icon.classList.remove('bi-eye');
-                    icon.classList.add('bi-eye-slash');
-                } else {
-                    icon.classList.remove('bi-eye-slash');
-                    icon.classList.add('bi-eye');
-                }
+            toggle.addEventListener('click', function () {
+                const isHidden = input.getAttribute('type') === 'password';
+                input.setAttribute('type', isHidden ? 'text' : 'password');
+                if (iconEye) iconEye.classList.toggle('d-none', isHidden);
+                if (iconEyeOff) iconEyeOff.classList.toggle('d-none', !isHidden);
             });
         };
 

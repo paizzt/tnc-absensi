@@ -727,19 +727,19 @@
         $primaryAction = [
             'route' => route('admin.attendances.gate'),
             'label' => 'Buka Scanner Gerbang',
-            'icon' => 'bi-qr-code-scan',
+            'icon' => 'camera',
         ];
     } elseif ($user->hasRole('Guru')) {
         $primaryAction = [
             'route' => route('teacher.attendances.index'),
             'label' => 'Isi Absensi Kelas',
-            'icon' => 'bi-clipboard-check',
+            'icon' => 'clipboard-check',
         ];
     } elseif ($canOpenBk) {
         $primaryAction = [
             'route' => route('bk.dashboard'),
             'label' => 'Buka Evaluasi BK',
-            'icon' => 'bi-shield-exclamation',
+            'icon' => 'shield-alert',
         ];
     } else {
         $primaryAction = null;
@@ -767,13 +767,13 @@
 
         <div class="dash-actions">
             <button type="button" class="btn-dash-secondary" id="refreshDashboardBtn">
-                <i class="bi bi-arrow-clockwise" id="refreshDashboardIcon" aria-hidden="true"></i>
+                <x-icon name="refresh" :size="17" id="refreshDashboardIcon" />
                 <span class="spinner-border spinner-border-sm d-none" id="refreshDashboardSpinner" role="status" aria-hidden="true"></span>
                 <span id="refreshDashboardText">Muat ulang</span>
             </button>
             @if($primaryAction)
                 <a href="{{ $primaryAction['route'] }}" class="btn-dash-primary">
-                    <i class="bi {{ $primaryAction['icon'] }}" aria-hidden="true"></i>
+                    <x-icon :name="$primaryAction['icon']" :size="18" />
                     <span>{{ $primaryAction['label'] }}</span>
                 </a>
             @endif
@@ -783,7 +783,7 @@
     @if($statsError)
         <div class="dash-error-box" role="alert">
             <div class="dash-error-text">
-                <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+                <x-icon name="alert-circle" :size="18" />
                 <span>{{ $statsError }}</span>
             </div>
             <a href="{{ route('dashboard') }}" class="btn-dash-secondary">Coba muat ulang</a>
@@ -800,7 +800,7 @@
                 </div>
                 <a href="{{ route('admin.analytics.index') }}" class="panel-link">
                     <span>Lihat analitik</span>
-                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    <x-icon name="chevron-right" :size="15" />
                 </a>
             </div>
 
@@ -914,7 +914,7 @@
                             <span class="queue-count tabular-nums {{ $pendingPermissionsCount > 0 ? 'queue-count-alert' : '' }}">
                                 {{ number_format($pendingPermissionsCount, 0, ',', '.') }}
                             </span>
-                            <i class="bi bi-chevron-right shortcut-chevron" aria-hidden="true"></i>
+                            <x-icon name="chevron-right" :size="16" class="shortcut-chevron" />
                         </div>
                     </a>
                 @else
@@ -943,7 +943,7 @@
                             <span class="queue-count tabular-nums {{ $activeExitsCount > 0 ? 'queue-count-alert' : '' }}">
                                 {{ number_format($activeExitsCount, 0, ',', '.') }}
                             </span>
-                            <i class="bi bi-chevron-right shortcut-chevron" aria-hidden="true"></i>
+                            <x-icon name="chevron-right" :size="16" class="shortcut-chevron" />
                         </div>
                     </a>
                 @else
@@ -968,7 +968,7 @@
                         </div>
                         <div class="queue-metric">
                             <span class="queue-count tabular-nums">{{ number_format($schoolCount, 0, ',', '.') }}</span>
-                            <i class="bi bi-chevron-right shortcut-chevron" aria-hidden="true"></i>
+                            <x-icon name="chevron-right" :size="16" class="shortcut-chevron" />
                         </div>
                     </a>
                 @else
@@ -978,7 +978,7 @@
                             <div class="queue-desc">Unduh rekap absensi PDF atau Excel</div>
                         </div>
                         <div class="queue-metric">
-                            <i class="bi bi-chevron-right shortcut-chevron" aria-hidden="true"></i>
+                            <x-icon name="chevron-right" :size="16" class="shortcut-chevron" />
                         </div>
                     </a>
                 @endif
@@ -998,7 +998,7 @@
                         </div>
                         <a href="{{ route('teacher.attendances.index') }}" class="panel-link">
                             <span>Semua jadwal</span>
-                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            <x-icon name="chevron-right" :size="15" />
                         </a>
                     </div>
 
@@ -1036,12 +1036,12 @@
                                     <div class="schedule-right">
                                         @if($isFilled)
                                             <span class="status-chip chip-hadir">
-                                                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                                <x-icon name="check-circle" :size="14" />
                                                 <span>Sudah diisi</span>
                                             </span>
                                         @else
                                             <span class="status-chip chip-terlambat">
-                                                <i class="bi bi-clock-fill" aria-hidden="true"></i>
+                                                <x-icon name="clock" :size="14" />
                                                 <span>Belum diisi</span>
                                             </span>
                                         @endif
@@ -1065,7 +1065,7 @@
                         </div>
                         <a href="{{ route('admin.attendances.gate') }}" class="panel-link">
                             <span>Buka scanner</span>
-                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            <x-icon name="chevron-right" :size="15" />
                         </a>
                     </div>
 
@@ -1096,19 +1096,19 @@
                                             $status = $scan->status;
                                             if ($status === 'Hadir') {
                                                 $chipClass = 'chip-hadir';
-                                                $chipIcon = 'bi-check-circle-fill';
+                                                $chipIcon = 'check-circle';
                                             } elseif ($status === 'Terlambat') {
                                                 $chipClass = 'chip-terlambat';
-                                                $chipIcon = 'bi-clock-fill';
+                                                $chipIcon = 'clock';
                                             } elseif ($status === \App\Models\GateAttendance::STATUS_NO_CHECKOUT) {
                                                 $chipClass = 'chip-terlambat';
-                                                $chipIcon = 'bi-exclamation-circle-fill';
+                                                $chipIcon = 'alert-circle';
                                             } elseif (in_array($status, ['Izin', 'Sakit'], true)) {
                                                 $chipClass = 'chip-izin';
-                                                $chipIcon = 'bi-info-circle-fill';
+                                                $chipIcon = 'info-circle';
                                             } else {
                                                 $chipClass = 'chip-alpha';
-                                                $chipIcon = 'bi-x-circle-fill';
+                                                $chipIcon = 'x-circle';
                                             }
                                         @endphp
                                         <tr>
@@ -1122,7 +1122,7 @@
                                             <td class="tabular-nums">{{ $scan->scan_out ? substr($scan->scan_out, 0, 5) : '-' }}</td>
                                             <td>
                                                 <span class="status-chip {{ $chipClass }}">
-                                                    <i class="bi {{ $chipIcon }}" aria-hidden="true"></i>
+                                                    <x-icon :name="$chipIcon" :size="14" />
                                                     <span>{{ $status }}</span>
                                                 </span>
                                             </td>
@@ -1147,81 +1147,81 @@
             <div class="shortcut-list">
                 @if($canScanGate)
                     <a href="{{ route('admin.students.index') }}" class="shortcut-item">
-                        <span class="shortcut-icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+                        <span class="shortcut-icon"><x-icon name="id-card" :size="20" /></span>
                         <span class="shortcut-body">
                             <span class="shortcut-title d-block">Data Siswa &amp; Barcode</span>
                             <span class="shortcut-desc d-block">Kelola siswa, impor data, dan kartu QR</span>
                         </span>
-                        <i class="bi bi-chevron-right shortcut-chevron" aria-hidden="true"></i>
+                        <x-icon name="chevron-right" :size="16" class="shortcut-chevron" />
                     </a>
                     <a href="{{ route('admin.schedules.index') }}" class="shortcut-item">
-                        <span class="shortcut-icon"><i class="bi bi-calendar-week" aria-hidden="true"></i></span>
+                        <span class="shortcut-icon"><x-icon name="calendar" :size="20" /></span>
                         <span class="shortcut-body">
                             <span class="shortcut-title d-block">Jadwal Pelajaran</span>
                             <span class="shortcut-desc d-block">Atur roster kelas dan guru pengampu</span>
                         </span>
-                        <i class="bi bi-chevron-right shortcut-chevron" aria-hidden="true"></i>
+                        <x-icon name="chevron-right" :size="16" class="shortcut-chevron" />
                     </a>
                 @endif
 
                 @if($canManageMaster)
                     <a href="{{ route('schools.index') }}" class="shortcut-item">
-                        <span class="shortcut-icon"><i class="bi bi-buildings" aria-hidden="true"></i></span>
+                        <span class="shortcut-icon"><x-icon name="building" :size="20" /></span>
                         <span class="shortcut-body">
                             <span class="shortcut-title d-block">Profil Sekolah</span>
                             <span class="shortcut-desc d-block">Identitas, logo, dan informasi sekolah</span>
                         </span>
-                        <i class="bi bi-chevron-right shortcut-chevron" aria-hidden="true"></i>
+                        <x-icon name="chevron-right" :size="16" class="shortcut-chevron" />
                     </a>
                     <a href="{{ route('users.index') }}" class="shortcut-item">
-                        <span class="shortcut-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+                        <span class="shortcut-icon"><x-icon name="users" :size="20" /></span>
                         <span class="shortcut-body">
                             <span class="shortcut-title d-block">Data Pengguna</span>
                             <span class="shortcut-desc d-block">Kelola akun guru, piket, BK, dan admin</span>
                         </span>
-                        <i class="bi bi-chevron-right shortcut-chevron" aria-hidden="true"></i>
+                        <x-icon name="chevron-right" :size="16" class="shortcut-chevron" />
                     </a>
                 @endif
 
                 @if($isSuperAdmin)
                     <a href="{{ route('banners.index') }}" class="shortcut-item">
-                        <span class="shortcut-icon"><i class="bi bi-image" aria-hidden="true"></i></span>
+                        <span class="shortcut-icon"><x-icon name="image" :size="20" /></span>
                         <span class="shortcut-body">
                             <span class="shortcut-title d-block">Manajemen Iklan</span>
                             <span class="shortcut-desc d-block">Atur banner informasi halaman login</span>
                         </span>
-                        <i class="bi bi-chevron-right shortcut-chevron" aria-hidden="true"></i>
+                        <x-icon name="chevron-right" :size="16" class="shortcut-chevron" />
                     </a>
                 @endif
 
                 @if($canOpenBk)
                     <a href="{{ route('bk.dashboard') }}" class="shortcut-item">
-                        <span class="shortcut-icon"><i class="bi bi-shield-exclamation" aria-hidden="true"></i></span>
+                        <span class="shortcut-icon"><x-icon name="shield-alert" :size="20" /></span>
                         <span class="shortcut-body">
                             <span class="shortcut-title d-block">Evaluasi &amp; Surat SP</span>
                             <span class="shortcut-desc d-block">Pantau pelanggaran kehadiran dan tindak lanjut</span>
                         </span>
-                        <i class="bi bi-chevron-right shortcut-chevron" aria-hidden="true"></i>
+                        <x-icon name="chevron-right" :size="16" class="shortcut-chevron" />
                     </a>
                 @endif
 
                 <a href="{{ route('admin.reports.index') }}" class="shortcut-item">
-                    <span class="shortcut-icon"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i></span>
+                    <span class="shortcut-icon"><x-icon name="spreadsheet" :size="20" /></span>
                     <span class="shortcut-body">
                         <span class="shortcut-title d-block">Export Laporan</span>
                         <span class="shortcut-desc d-block">Cetak PDF, unduh Excel, atau kirim email</span>
                     </span>
-                    <i class="bi bi-chevron-right shortcut-chevron" aria-hidden="true"></i>
+                    <x-icon name="chevron-right" :size="16" class="shortcut-chevron" />
                 </a>
 
                 @if($canScanGate)
                     <a href="{{ route('admin.settings.index') }}" class="shortcut-item">
-                        <span class="shortcut-icon"><i class="bi bi-sliders" aria-hidden="true"></i></span>
+                        <span class="shortcut-icon"><x-icon name="sliders" :size="20" /></span>
                         <span class="shortcut-body">
                             <span class="shortcut-title d-block">Pengaturan Sekolah</span>
                             <span class="shortcut-desc d-block">Jam masuk, hari aktif, dan notifikasi</span>
                         </span>
-                        <i class="bi bi-chevron-right shortcut-chevron" aria-hidden="true"></i>
+                        <x-icon name="chevron-right" :size="16" class="shortcut-chevron" />
                     </a>
                 @endif
             </div>

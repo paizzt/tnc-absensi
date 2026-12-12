@@ -11,14 +11,14 @@
 
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+            <x-icon name="check-circle" :size="18" class="me-2" /> {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
     @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
+            <x-icon name="alert-triangle" :size="18" class="me-2" /> {{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
@@ -27,7 +27,7 @@
     <div class="card border-0 shadow-sm rounded-3 mb-4 bg-light">
         <div class="card-body p-3">
             <form action="{{ route('admin.reports.index') }}" method="GET" class="d-flex align-items-center">
-                <label class="fw-semibold text-primary me-3 mb-0"><i class="bi bi-buildings"></i> Filter Sekolah:</label>
+                <label class="fw-semibold text-primary me-3 mb-0"><x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:</label>
                 <select name="school_id" class="form-select border-primary" onchange="this.form.submit()" style="max-width: 400px;">
                     <option value="">-- Pilih Sekolah --</option>
                     @foreach($schools as $school)
@@ -81,7 +81,7 @@
 
                 <!-- PENGATURAN TANDA TANGAN DOKUMEN -->
                 <div class="card border border-light-subtle rounded-3 mb-4 bg-light p-3">
-                    <h6 class="fw-bold text-dark mb-3"><i class="bi bi-pen me-1 text-primary"></i> Pengaturan Tanda Tangan Laporan (Bisa Diedit)</h6>
+                    <h6 class="fw-bold text-dark mb-3"><x-icon name="edit" :size="16" class="me-1 text-primary" /> Pengaturan Tanda Tangan Laporan (Bisa Diedit)</h6>
                     
                     <div class="row mb-3">
                         <div class="col-md-6 mb-2 mb-md-0">
@@ -134,13 +134,13 @@
                         <div class="form-check border rounded p-3 flex-fill bg-light">
                             <input class="form-check-input ms-1" type="radio" name="format" id="f_pdf" value="pdf" checked>
                             <label class="form-check-label ms-2 fw-medium" for="f_pdf">
-                                <i class="bi bi-file-earmark-text"></i> Dokumen PDF (Cetak)
+                                <x-icon name="document" :size="18" class="me-1" /> Dokumen PDF (Cetak)
                             </label>
                         </div>
                         <div class="form-check border rounded p-3 flex-fill bg-light">
                             <input class="form-check-input ms-1" type="radio" name="format" id="f_csv" value="csv">
                             <label class="form-check-label ms-2 fw-medium" for="f_csv">
-                                <i class="bi bi-bar-chart"></i> File Excel (CSV)
+                                <x-icon name="spreadsheet" :size="18" class="me-1" /> File Excel (CSV)
                             </label>
                         </div>
                     </div>
@@ -149,7 +149,7 @@
                 <div class="row g-2 pt-2">
                     <div class="col-md-6">
                         <button type="submit" class="btn btn-primary py-2 w-100 fw-bold" {{ !$selectedSchoolId ? 'disabled' : '' }}>
-                            <i class="bi bi-download me-1"></i> Buat Laporan (PDF / CSV)
+                            <x-icon name="download" :size="17" class="me-1" /> Buat Laporan (PDF / CSV)
                         </button>
                     </div>
                     <div class="col-md-6">
@@ -157,12 +157,12 @@
                                 class="btn btn-success py-2 w-100 fw-bold" 
                                 {{ !$selectedSchoolId || ($studentWithEmailCount ?? 0) === 0 ? 'disabled' : '' }}
                                 onclick="openEmailConfirmModal('custom')">
-                            <i class="bi bi-envelope-check-fill me-1"></i> Kirim Laporan via Email (Periode Ini)
+                            <x-icon name="mail-check" :size="17" class="me-1" /> Kirim Laporan via Email (Periode Ini)
                         </button>
                     </div>
                 </div>
                 <div class="form-text small mt-2">
-                    <i class="bi bi-info-circle text-primary me-1"></i> Klik <strong>Buat Laporan</strong> untuk mencetak/mengunduh file, atau <strong>Kirim Laporan via Email</strong> untuk mengirim rekap absensi rentang tanggal yang dipilih langsung ke email/Gmail siswa.
+                    <x-icon name="info-circle" :size="16" class="text-primary me-1" /> Klik <strong>Buat Laporan</strong> untuk mencetak/mengunduh file, atau <strong>Kirim Laporan via Email</strong> untuk mengirim rekap absensi rentang tanggal yang dipilih langsung ke email/Gmail siswa.
                 </div>
             </form>
         </div>
@@ -173,17 +173,17 @@
         <div class="card-body p-4 p-md-4">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
                 <div>
-                    <h6 class="fw-bold mb-1 text-dark"><i class="bi bi-envelope-paper text-primary me-2"></i>Kirim Laporan Mingguan ke Email Siswa / Orang Tua</h6>
+                    <h6 class="fw-bold mb-1 text-dark"><x-icon name="mail" :size="18" class="text-primary me-2" />Kirim Laporan Mingguan ke Email Siswa / Orang Tua</h6>
                     <p class="text-neutral small mb-0">Laporan mingguan dijadwalkan otomatis tiap hari Sabtu pukul 18:00, atau kirim manual sekarang.</p>
                 </div>
                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
-                    <i class="bi bi-people-fill me-1"></i> {{ $studentWithEmailCount ?? 0 }} Siswa Ber-email
+                    <x-icon name="users" :size="15" class="me-1" /> {{ $studentWithEmailCount ?? 0 }} Siswa Ber-email
                 </span>
             </div>
 
             @if(config('mail.default') === 'log')
                 <div class="alert alert-warning border-0 bg-warning-subtle text-dark py-2 px-3 rounded-3 small mb-3">
-                    <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>
+                    <x-icon name="alert-triangle" :size="16" class="text-warning me-1" />
                     <strong>Status Mailer Hosting:</strong> Driver saat ini masih <code>log</code> (email dicatat di file log server, bukan ke inbox Gmail penerima). Untuk mengirim ke Gmail langsung, pastikan konfigurasi SMTP di file <code>.env</code> hosting sudah diisi.
                 </div>
             @endif
@@ -196,7 +196,7 @@
                             onclick="openEmailConfirmModal('weekly')" 
                             class="btn btn-outline-primary btn-sm px-4 fw-bold" 
                             {{ ($studentWithEmailCount ?? 0) === 0 ? 'disabled' : '' }}>
-                        <i class="bi bi-send-fill me-1"></i> Kirim
+                        <x-icon name="send" :size="16" class="me-1" /> Kirim
                     </button>
                 </div>
             </form>
@@ -211,7 +211,7 @@
             <div class="modal-body p-4 text-center">
                 <div class="mb-3 mt-2">
                     <span class="d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary rounded-circle" style="width: 68px; height: 68px;">
-                        <i class="bi bi-envelope-paper-heart fs-2"></i>
+                        <x-icon name="mail-check" :size="32" />
                     </span>
                 </div>
                 <h5 class="fw-bold text-dark mb-2" id="emailConfirmModalTitle">Kirim Laporan via Email</h5>
@@ -223,7 +223,7 @@
                         Batal
                     </button>
                     <button type="button" class="btn btn-primary px-4 py-2 rounded-3 fw-bold shadow-sm" id="btnExecuteSendEmail">
-                        <i class="bi bi-send-fill me-1"></i> Ya, Kirim Sekarang
+                        <x-icon name="send" :size="16" class="me-1" /> Ya, Kirim Sekarang
                     </button>
                 </div>
             </div>

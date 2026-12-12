@@ -20,14 +20,14 @@
 
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i> {!! session('success') !!}
+            <x-icon name="check-circle" :size="18" class="me-2" /> {!! session('success') !!}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
     
     @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
+            <x-icon name="alert-triangle" :size="18" class="me-2" /> {{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
@@ -39,7 +39,7 @@
                 @role('Super Admin')
                 <div class="d-flex align-items-center">
                     <label class="fw-semibold text-primary me-2 mb-0" style="white-space: nowrap;">
-                        <i class="bi bi-buildings me-1"></i> Sekolah:
+                        <x-icon name="building" :size="18" class="me-1" /> Sekolah:
                     </label>
                     <select name="school_id" class="form-select border-primary" onchange="this.form.submit()" style="min-width: 250px;">
                         <option value="">-- Pilih Sekolah --</option>
@@ -55,7 +55,7 @@
                 @if(isset($classrooms) && count($classrooms) > 0)
                 <div class="d-flex align-items-center">
                     <label class="fw-semibold text-primary me-2 mb-0" style="white-space: nowrap;">
-                        <i class="bi bi-door-open me-1"></i> Kelas:
+                        <x-icon name="classroom" :size="18" class="me-1" /> Kelas:
                     </label>
                     <select name="classroom_id" class="form-select border-primary" onchange="this.form.submit()" style="min-width: 200px;">
                         <option value="">-- Semua Kelas --</option>
@@ -139,7 +139,7 @@
                         @empty
                         <tr>
                             <td colspan="5" class="px-4 py-5 text-center text-neutral">
-                                <i class="bi bi-inbox fs-1 text-opacity-50"></i>
+                                <x-icon name="inbox" :size="40" class="opacity-50" />
                                 <p class="mt-2">Belum ada data siswa. Silakan import dari CSV atau tambah manual.</p>
                             </td>
                         </tr>

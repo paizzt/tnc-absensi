@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk — ABSENSI</title>
+    <title>Masuk | ABSENSI</title>
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/logo-arjuna-one.png') }}?v=3">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/logo-arjuna-one.png') }}?v=3">
@@ -485,14 +485,14 @@
 
             @if(session('status'))
                 <div class="auth-alert auth-alert-success" role="status">
-                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                    <x-icon name="check-circle" :size="18" />
                     <span>{{ session('status') }}</span>
                 </div>
             @endif
 
             @if($errors->any())
                 <div class="auth-alert auth-alert-danger" role="alert">
-                    <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                    <x-icon name="alert-circle" :size="18" />
                     <span>{{ $errors->first() }}</span>
                 </div>
             @endif
@@ -505,7 +505,7 @@
                         <label for="email" class="field-label">Alamat Email</label>
                     </div>
                     <div class="input-shell @error('email') is-invalid @enderror">
-                        <i class="bi bi-envelope input-icon" aria-hidden="true"></i>
+                        <x-icon name="mail" :size="18" class="input-icon" />
                         <input
                             type="email"
                             class="input-control"
@@ -527,7 +527,7 @@
                         <a href="{{ route('password.request') }}" class="forgot-link">Lupa kata sandi?</a>
                     </div>
                     <div class="input-shell @error('password') is-invalid @enderror">
-                        <i class="bi bi-lock input-icon" aria-hidden="true"></i>
+                        <x-icon name="lock" :size="18" class="input-icon" />
                         <input
                             type="password"
                             class="input-control"
@@ -544,11 +544,12 @@
                             aria-label="Tampilkan kata sandi"
                             aria-pressed="false"
                         >
-                            <i class="bi bi-eye" aria-hidden="true"></i>
+                            <x-icon name="eye" :size="18" class="icon-eye" />
+                            <x-icon name="eye-off" :size="18" class="icon-eye-off d-none" />
                         </button>
                     </div>
                     <div class="field-hint" id="capsLockHint" role="status" aria-live="polite">
-                        <i class="bi bi-capslock-fill" aria-hidden="true"></i>
+                        <x-icon name="capslock" :size="14" />
                         <span>Caps Lock sedang aktif</span>
                     </div>
                 </div>
@@ -579,14 +580,15 @@
             const submitBtnSpinner = document.getElementById('submitBtnSpinner');
 
             if (togglePassword && passwordInput) {
-                const toggleIcon = togglePassword.querySelector('i');
+                const iconEye = togglePassword.querySelector('.icon-eye');
+                const iconEyeOff = togglePassword.querySelector('.icon-eye-off');
                 togglePassword.addEventListener('click', function () {
                     const isHidden = passwordInput.getAttribute('type') === 'password';
                     passwordInput.setAttribute('type', isHidden ? 'text' : 'password');
                     togglePassword.setAttribute('aria-pressed', String(isHidden));
                     togglePassword.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
-                    toggleIcon.classList.toggle('bi-eye', !isHidden);
-                    toggleIcon.classList.toggle('bi-eye-slash', isHidden);
+                    if (iconEye) iconEye.classList.toggle('d-none', isHidden);
+                    if (iconEyeOff) iconEyeOff.classList.toggle('d-none', !isHidden);
                 });
             }
 

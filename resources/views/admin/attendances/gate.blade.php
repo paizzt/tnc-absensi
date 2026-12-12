@@ -23,17 +23,17 @@
                 <div class="btn-group w-100 shadow-sm" role="group" id="scan_mode_group">
                     <input type="radio" class="btn-check" name="scan_mode" id="mode_auto" value="auto" checked>
                     <label class="btn btn-outline-primary btn-sm fw-semibold py-2" for="mode_auto">
-                        <i class="bi bi-arrow-left-right me-1"></i> Otomatis
+                        <x-icon name="swap" :size="16" class="me-1" /> Otomatis
                     </label>
                     
                     <input type="radio" class="btn-check" name="scan_mode" id="mode_exit" value="exit">
                     <label class="btn btn-outline-warning btn-sm fw-semibold py-2" for="mode_exit">
-                        <i class="bi bi-door-open me-1"></i> Izin Keluar
+                        <x-icon name="door" :size="16" class="me-1" /> Izin Keluar
                     </label>
 
                     <input type="radio" class="btn-check" name="scan_mode" id="mode_return" value="return">
                     <label class="btn btn-outline-success btn-sm fw-semibold py-2" for="mode_return">
-                        <i class="bi bi-box-arrow-in-left me-1"></i> Kembali
+                        <x-icon name="login-return" :size="16" class="me-1" /> Kembali
                     </label>
                 </div>
                 <div class="form-text small mt-1 text-muted" id="mode_help_text">
@@ -57,7 +57,7 @@
                     <img src="https://ui-avatars.com/api/?name=Siswa&background=f3f4f6&color=6B7280&size=150" id="student_photo" class="rounded-circle border shadow-sm" alt="Foto Siswa" style="width: 150px; height: 150px; object-fit: cover;">
                     
                     <div id="success_badge" class="position-absolute bottom-0 end-0 bg-success rounded-circle border border-white border-4 d-none" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
-                        <span class="text-white fw-bold fs-5"><i class="bi bi-check"></i></span>
+                        <span class="text-white fw-bold fs-5"><x-icon name="check" :size="20" /></span>
                     </div>
                 </div>
                 

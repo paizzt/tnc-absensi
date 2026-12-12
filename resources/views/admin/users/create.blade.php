@@ -6,7 +6,7 @@
 <div class="container-fluid p-0">
     <div class="card border-0 shadow-sm rounded-4 bg-white mx-auto" style="max-width: 800px;">
         <div class="card-header bg-white border-bottom py-3">
-            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-person-plus text-primary me-2"></i>Tambah Akun Pengguna</h5>
+            <h5 class="fw-bold text-dark mb-0"><x-icon name="user-plus" :size="20" class="text-primary me-2" />Tambah Akun Pengguna</h5>
         </div>
         <div class="card-body p-4">
             <form action="{{ route('users.store') }}" method="POST">
@@ -41,7 +41,7 @@
                 </div>
 
                 <div id="guruSettings" class="d-none bg-light p-3 rounded-3 border mb-4">
-                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-gear-wide-connected me-1"></i>Penugasan Akademik (Opsional)</h6>
+                    <h6 class="fw-bold text-primary mb-3"><x-icon name="sliders" :size="18" class="me-1" />Penugasan Akademik (Opsional)</h6>
                     
                     <div class="row">
                         <div class="col-md-6 mb-3 mb-md-0">

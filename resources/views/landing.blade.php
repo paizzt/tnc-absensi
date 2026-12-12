@@ -25,14 +25,9 @@
             position: relative;
         }
 
-        /* Polka dot pattern */
+        /* Latar Belakang Solid */
         .bg-pattern {
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(#bae6fd 2px, transparent 2px);
-            background-size: 30px 30px;
-            opacity: 0.6;
-            z-index: -1;
+            display: none;
         }
 
         /* Hero Section */
@@ -72,41 +67,40 @@
             text-transform: uppercase;
         }
 
-        /* Card Menu Styling (1 Warna) */
+        /* Card Menu Styling (Warna Solid, Tanpa Gradasi) */
         .menu-card {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #2563EB 0%, #1d4ed8 100%);
+            background-color: #2563EB;
             border-radius: 16px;
             padding: 2rem 1.5rem;
             text-decoration: none;
             color: white;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
             height: 100%;
-            border: 1px solid rgba(37, 99, 235, 0.2);
-            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.2);
+            border: 1px solid #1D4ED8;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
         }
 
         .menu-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 20px 25px -5px rgba(37, 99, 235, 0.4);
+            background-color: #1D4ED8;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.14);
             color: white;
         }
 
         .menu-card-maroon {
-            background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
-            border: 1px solid rgba(153, 27, 27, 0.2);
-            box-shadow: 0 10px 15px -3px rgba(153, 27, 27, 0.2);
+            background-color: #991B1B;
+            border: 1px solid #7F1D1D;
         }
 
         .menu-card.menu-card-maroon:hover {
-            box-shadow: 0 20px 25px -5px rgba(153, 27, 27, 0.4);
+            background-color: #7F1D1D;
         }
 
         .menu-icon {
-            font-size: 3rem;
             margin-bottom: 1rem;
         }
 
@@ -185,7 +179,7 @@
             <!-- Menu 1 -->
             <div class="col-md-6 col-lg-3 col-sm-6 col-10 mx-auto mx-sm-0">
                 <a href="https://arjunaproductionsgruphome1.odoo.com/" target="_blank" class="menu-card">
-                    <i class="bi bi-globe menu-icon"></i>
+                    <x-icon name="globe" :size="44" class="menu-icon" />
                     <h3 class="menu-title">Arjuna Group</h3>
                     <span class="menu-desc">website resmi</span>
                 </a>
@@ -194,7 +188,7 @@
             <!-- Menu 2 -->
             <div class="col-md-6 col-lg-3 col-sm-6 col-10 mx-auto mx-sm-0">
                 <a href="https://arjuna-productions-grup.odoo.com/" target="_blank" class="menu-card menu-card-maroon">
-                    <i class="bi bi-printer menu-icon"></i>
+                    <x-icon name="printer" :size="44" class="menu-icon" />
                     <h3 class="menu-title">Ragi Ragi ID</h3>
                     <span class="menu-desc">bordir-sablon-printing</span>
                 </a>
@@ -203,7 +197,7 @@
             <!-- Menu Login -->
             <div class="col-md-6 col-lg-3 col-sm-6 col-10 mx-auto mx-sm-0">
                 <a href="{{ route('login') }}" class="menu-card">
-                    <i class="bi bi-person-workspace menu-icon"></i>
+                    <x-icon name="dashboard" :size="44" class="menu-icon" />
                     <h3 class="menu-title">Login App</h3>
                     <span class="menu-desc">Akses Sistem Absensi</span>
                 </a>
@@ -212,7 +206,7 @@
             <!-- Menu Izin -->
             <div class="col-md-6 col-lg-3 col-sm-6 col-10 mx-auto mx-sm-0">
                 <a href="{{ route('portal.izin.index') }}" class="menu-card">
-                    <i class="bi bi-envelope-paper menu-icon"></i>
+                    <x-icon name="document" :size="44" class="menu-icon" />
                     <h3 class="menu-title">Izin Siswa</h3>
                     <span class="menu-desc">Formulir Pengajuan Izin</span>
                 </a>
@@ -223,10 +217,10 @@
 
     <footer class="footer">
         <div class="social-icons mb-2">
-            <a href="https://www.instagram.com/ragiragi.id?igsh=bTg2aTByM2N3OHUy&utm_source=qr" target="_blank"><i class="bi bi-instagram"></i></a>
-            <a href="https://www.tiktok.com/@ragiragiid?_r=1&_t=ZS-95VH5lpzaki" target="_blank"><i class="bi bi-tiktok"></i></a>
-            <a href="#" target="_blank"><i class="bi bi-youtube"></i></a>
-            <a href="https://share.google/Kg3ENq9M9Ej9RHVdb" target="_blank" title="Lokasi Kami"><i class="bi bi-geo-alt-fill"></i></a>
+            <a href="https://www.instagram.com/ragiragi.id?igsh=bTg2aTByM2N3OHUy&utm_source=qr" target="_blank" aria-label="Instagram"><x-icon name="instagram" :size="16" /></a>
+            <a href="https://www.tiktok.com/@ragiragiid?_r=1&_t=ZS-95VH5lpzaki" target="_blank" aria-label="TikTok"><x-icon name="tiktok" :size="16" /></a>
+            <a href="#" target="_blank" aria-label="YouTube"><x-icon name="youtube" :size="16" /></a>
+            <a href="https://share.google/Kg3ENq9M9Ej9RHVdb" target="_blank" title="Lokasi Kami" aria-label="Lokasi Kami"><x-icon name="map-pin" :size="16" /></a>
         </div>
         &copy; {{ date('Y') }} Arjuna Production Group. All rights reserved.
     </footer>

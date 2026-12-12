@@ -92,14 +92,14 @@
 
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+            <x-icon name="check-circle" :size="18" class="me-2" /> {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
     @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
+            <x-icon name="alert-triangle" :size="18" class="me-2" /> {{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
@@ -109,7 +109,7 @@
         <div class="card-body p-3">
             <form action="{{ route('admin.schedules.index') }}" method="GET" class="d-flex align-items-center">
                 <label class="fw-semibold text-primary me-3 mb-0" style="white-space: nowrap;">
-                    <i class="bi bi-buildings me-1"></i> Filter Sekolah:
+                    <x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:
                 </label>
                 <select name="school_id" class="form-select border-primary" onchange="this.form.submit()" style="max-width: 400px;">
                     <option value="">-- Pilih Sekolah --</option>
@@ -126,7 +126,7 @@
 
     @if($classrooms->isEmpty())
         <div class="card border-0 shadow-sm rounded-4 text-center py-5">
-            <div class="text-neutral mb-3"><i class="bi bi-calendar-x fs-1 text-opacity-50"></i></div>
+            <div class="text-neutral mb-3"><x-icon name="calendar-x" :size="40" class="opacity-50" /></div>
             <h6 class="fw-bold text-dark">Belum Ada Roster Pelajaran</h6>
             <p class="small text-neutral mb-0">Klik tombol "Susun Roster Baru" di atas untuk mengisi matriks jadwal kelas.</p>
         </div>
@@ -182,7 +182,7 @@
 
                                                         @if($sched)
                                                             <div class="fw-bold text-dark" style="font-size: 0.85rem;">{{ $sched->subject->name }}</div>
-                                                            <div class="text-neutral mt-1" style="font-size: 0.75rem;"><i class="bi bi-person-fill text-primary"></i> {{ $sched->teacher->name }}</div>
+                                                            <div class="text-neutral mt-1" style="font-size: 0.75rem;"><x-icon name="user" :size="14" class="text-primary me-1" />{{ $sched->teacher->name }}</div>
                                                             
                                                             <form action="{{ route('admin.schedules.destroy', $sched->id) }}" method="POST" class="sweet-delete-form" data-title="Hapus Mapel Ini?" data-text="Mapel {{ $sched->subject->name }} akan dihapus dari jam ini.">
                                                                 @csrf @method('DELETE')
@@ -230,7 +230,7 @@
                 showCancelButton: true,
                 confirmButtonColor: '#dc3545',
                 cancelButtonColor: '#6c757d',
-                confirmButtonText: '<i class="bi bi-trash"></i> Ya, Hapus',
+                confirmButtonText: 'Ya, Hapus',
                 cancelButtonText: 'Batal',
                 reverseButtons: true
             }).then((result) => {

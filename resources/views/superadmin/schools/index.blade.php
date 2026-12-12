@@ -16,7 +16,7 @@
 
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+            <x-icon name="check-circle" :size="18" class="me-2" /> {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
@@ -26,7 +26,7 @@
         <div class="card-body p-3">
             <form action="{{ route('schools.index') }}" method="GET" class="d-flex align-items-center">
                 <label class="fw-semibold text-primary me-3 mb-0" style="white-space: nowrap;">
-                    <i class="bi bi-search me-1"></i> Cari Sekolah:
+                    <x-icon name="search" :size="16" class="me-1" /> Cari Sekolah:
                 </label>
                 <div class="input-group" style="max-width: 400px;">
                     <input type="text" class="form-control border-primary" name="search" placeholder="Masukkan NPSN atau Nama..." value="{{ request('search') }}">
@@ -55,8 +55,8 @@
                             <td class="px-4 py-3 fw-bold text-dark">{{ $school->npsn }}</td>
                             <td class="px-4 py-3 fw-medium text-dark">{{ $school->name }}</td>
                             <td class="px-4 py-3 text-neutral small">
-                                <div><i class="bi bi-envelope text-primary me-1"></i>{{ $school->email ?? 'Belum diatur' }}</div>
-                                <div><i class="bi bi-telephone text-success me-1"></i>{{ $school->phone ?? 'Belum diatur' }}</div>
+                                <div><x-icon name="mail" :size="15" class="text-primary me-1" />{{ $school->email ?? 'Belum diatur' }}</div>
+                                <div><x-icon name="phone" :size="15" class="text-success me-1" />{{ $school->phone ?? 'Belum diatur' }}</div>
                             </td>
                             <td class="px-4 py-3 text-end">
                                 <div class="d-flex justify-content-end gap-2">
@@ -75,7 +75,7 @@
                         @empty
                         <tr>
                             <td colspan="4" class="px-4 py-5 text-center text-neutral">
-                                <div class="mb-3"><i class="bi bi-buildings fs-1 text-opacity-50"></i></div>
+                                <div class="mb-3"><x-icon name="building" :size="40" class="opacity-50" /></div>
                                 <h6 class="fw-bold text-dark">Belum ada data sekolah.</h6>
                             </td>
                         </tr>

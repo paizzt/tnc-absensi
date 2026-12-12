@@ -42,7 +42,7 @@
                                 <td class="fw-medium">
                                     {{ $banner->title ?: '-' }}
                                     @if($banner->link)
-                                        <div class="small mt-1"><a href="{{ $banner->link }}" target="_blank" class="text-decoration-none text-primary"><i class="bi bi-link-45deg"></i> {{ Str::limit($banner->link, 30) }}</a></div>
+                                        <div class="small mt-1"><a href="{{ $banner->link }}" target="_blank" class="text-decoration-none text-primary"><x-icon name="link" :size="15" class="me-1" />{{ Str::limit($banner->link, 30) }}</a></div>
                                     @endif
                                 </td>
                                 <td>
@@ -66,7 +66,7 @@
                         @empty
                             <tr>
                                 <td colspan="5" class="text-center py-5 text-neutral">
-                                    <i class="bi bi-images fs-1 d-block mb-3 opacity-50"></i>
+                                    <x-icon name="image" :size="40" class="d-block mx-auto mb-3 opacity-50" />
                                     Belum ada banner iklan yang ditambahkan.
                                 </td>
                             </tr>
