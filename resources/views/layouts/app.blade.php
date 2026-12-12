@@ -221,7 +221,7 @@
             --border-control: #64748B;
             --sidebar-width: 268px;
             --sidebar-collapsed-width: 80px;
-            --topbar-height: 64px;
+            --topbar-height: 56px;
             --radius-sm: 8px;
             --radius-md: 10px;
             --radius-lg: 14px;
@@ -794,7 +794,7 @@
         }
 
         .main-content {
-            padding: 1.75rem 1.75rem 2.5rem;
+            padding: 1rem 1.5rem 1.5rem;
             flex: 1;
             width: 100%;
             max-width: 1400px;
@@ -846,7 +846,7 @@
             }
 
             .main-content {
-                padding: 1.25rem 1rem 2rem;
+                padding: 0.85rem 1rem 1.25rem;
             }
 
             .btn-logout {

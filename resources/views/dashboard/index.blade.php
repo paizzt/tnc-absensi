@@ -7,27 +7,27 @@
     .dash-page {
         display: flex;
         flex-direction: column;
-        gap: 1.5rem;
+        gap: 1rem;
     }
 
     /* Page Header */
     .dash-header {
         display: flex;
         flex-wrap: wrap;
-        align-items: flex-end;
+        align-items: center;
         justify-content: space-between;
-        gap: 1rem;
-        padding-bottom: 1.25rem;
+        gap: 0.75rem 1rem;
+        padding-bottom: 0.85rem;
         border-bottom: 1px solid var(--border-subtle);
     }
 
     .dash-heading {
-        font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+        font-size: clamp(1.3rem, 2vw, 1.6rem);
         font-weight: 800;
         letter-spacing: -0.025em;
         color: var(--ink-900);
         line-height: 1.2;
-        margin: 0 0 0.35rem;
+        margin: 0 0 0.2rem;
     }
 
     .dash-meta {
@@ -114,7 +114,7 @@
         background-color: var(--surface-card);
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-md);
-        padding: 1.5rem;
+        padding: 1.15rem 1.25rem;
     }
 
     .panel-head {
@@ -122,8 +122,8 @@
         flex-wrap: wrap;
         align-items: baseline;
         justify-content: space-between;
-        gap: 0.5rem 1rem;
-        margin-bottom: 1.25rem;
+        gap: 0.4rem 1rem;
+        margin-bottom: 0.85rem;
     }
 
     .panel-title {
@@ -188,7 +188,7 @@
     .overview-grid {
         display: grid;
         grid-template-columns: minmax(0, 1.65fr) minmax(290px, 1fr);
-        gap: 1.25rem;
+        gap: 1rem;
         align-items: stretch;
     }
 
@@ -198,12 +198,12 @@
         flex-wrap: wrap;
         align-items: baseline;
         justify-content: space-between;
-        gap: 0.5rem 1.25rem;
-        margin-bottom: 1rem;
+        gap: 0.4rem 1rem;
+        margin-bottom: 0.7rem;
     }
 
     .attendance-rate {
-        font-size: clamp(2rem, 3.2vw, 2.65rem);
+        font-size: clamp(1.85rem, 3vw, 2.4rem);
         font-weight: 800;
         letter-spacing: -0.03em;
         line-height: 1.05;
@@ -229,7 +229,7 @@
         overflow: hidden;
         display: flex;
         gap: 2px;
-        margin-bottom: 1.25rem;
+        margin-bottom: 0.9rem;
     }
 
     .progress-seg {
@@ -246,8 +246,8 @@
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         border-top: 1px solid var(--border-subtle);
-        padding-top: 1rem;
-        gap: 1rem;
+        padding-top: 0.8rem;
+        gap: 0.75rem;
     }
 
     .breakdown-cell {
@@ -261,7 +261,7 @@
         font-size: 0.8125rem;
         color: var(--ink-600);
         font-weight: 500;
-        margin-bottom: 0.25rem;
+        margin-bottom: 0.2rem;
     }
 
     .legend-swatch {
@@ -284,14 +284,14 @@
     }
 
     .breakdown-extra {
-        margin-top: 1rem;
-        padding-top: 0.85rem;
+        margin-top: 0.75rem;
+        padding-top: 0.65rem;
         border-top: 1px solid var(--border-subtle);
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 0.75rem;
+        gap: 0.65rem;
         font-size: 0.8125rem;
         color: var(--ink-600);
     }
@@ -305,7 +305,7 @@
     .queue-list {
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
+        gap: 0.55rem;
         flex: 1;
     }
 
@@ -313,9 +313,9 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.85rem;
-        min-height: 60px;
-        padding: 0.85rem 1rem;
+        gap: 0.75rem;
+        min-height: 52px;
+        padding: 0.65rem 0.9rem;
         border-radius: var(--radius-sm);
         border: 1px solid var(--border-subtle);
         background-color: var(--surface-page);
@@ -372,14 +372,14 @@
     .workspace-grid {
         display: grid;
         grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.85fr);
-        gap: 1.25rem;
+        gap: 1rem;
         align-items: start;
     }
 
     .activity-stack {
         display: flex;
         flex-direction: column;
-        gap: 1.25rem;
+        gap: 1rem;
         min-width: 0;
     }
 
@@ -407,7 +407,7 @@
     }
 
     .dash-table td {
-        padding: 0.8rem 0.75rem;
+        padding: 0.65rem 0.75rem;
         border-bottom: 1px solid var(--border-subtle);
         color: var(--ink-900);
         vertical-align: middle;
@@ -469,7 +469,7 @@
     .schedule-list {
         display: flex;
         flex-direction: column;
-        gap: 0.65rem;
+        gap: 0.5rem;
     }
 
     .schedule-row {
@@ -477,8 +477,8 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 0.75rem;
-        padding: 0.85rem 1rem;
+        gap: 0.65rem;
+        padding: 0.7rem 0.9rem;
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-sm);
         background-color: var(--surface-card);
@@ -574,15 +574,15 @@
     .shortcut-list {
         display: flex;
         flex-direction: column;
-        gap: 0.5rem;
+        gap: 0.45rem;
     }
 
     .shortcut-item {
         display: flex;
         align-items: center;
-        gap: 0.85rem;
-        min-height: 54px;
-        padding: 0.65rem 0.8rem;
+        gap: 0.75rem;
+        min-height: 48px;
+        padding: 0.5rem 0.75rem;
         border-radius: var(--radius-sm);
         border: 1px solid var(--border-subtle);
         background-color: var(--surface-card);
@@ -665,7 +665,7 @@
 
     @media (max-width: 680px) {
         .dash-panel {
-            padding: 1.15rem;
+            padding: 1rem;
         }
 
         .dash-actions {

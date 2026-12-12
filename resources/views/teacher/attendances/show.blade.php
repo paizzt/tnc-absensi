@@ -7,7 +7,7 @@
     .presensi-page {
         display: flex;
         flex-direction: column;
-        gap: 1.25rem;
+        gap: 1rem;
     }
 
     .presensi-header {
@@ -15,8 +15,8 @@
         flex-wrap: wrap;
         align-items: flex-end;
         justify-content: space-between;
-        gap: 1rem;
-        padding-bottom: 1.15rem;
+        gap: 0.75rem 1rem;
+        padding-bottom: 0.85rem;
         border-bottom: 1px solid var(--border-subtle);
     }
 
