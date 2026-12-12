@@ -167,13 +167,6 @@
             letter-spacing: -0.025em;
             color: var(--ink-900);
             line-height: 1.25;
-            margin: 0 0 0.35rem;
-        }
-
-        .auth-subtitle {
-            font-size: 0.875rem;
-            line-height: 1.5;
-            color: var(--ink-500);
             margin: 0;
         }
 
@@ -487,7 +480,6 @@
             <div class="auth-header">
                 <img src="{{ asset('images/logo-arjuna-one.png') }}" alt="Logo Arjuna One" class="auth-logo">
                 <h1 class="auth-title">Masuk ke akun Anda</h1>
-                <p class="auth-subtitle">Gunakan email dan kata sandi yang terdaftar.</p>
             </div>
 
             @if(session('status'))
@@ -562,7 +554,6 @@
 
                 <button type="submit" class="btn-auth-submit" id="submitBtn">
                     <span id="submitBtnText">Masuk</span>
-                    <i class="bi bi-arrow-right" id="submitBtnIcon" aria-hidden="true"></i>
                     <span class="spinner-border spinner-border-sm d-none" id="submitBtnSpinner" role="status" aria-hidden="true"></span>
                 </button>
             </form>
@@ -584,7 +575,6 @@
             const loginForm = document.getElementById('loginForm');
             const submitBtn = document.getElementById('submitBtn');
             const submitBtnText = document.getElementById('submitBtnText');
-            const submitBtnIcon = document.getElementById('submitBtnIcon');
             const submitBtnSpinner = document.getElementById('submitBtnSpinner');
 
             if (togglePassword && passwordInput) {
@@ -621,14 +611,12 @@
                     }
                     submitBtn.disabled = true;
                     submitBtnText.textContent = 'Memproses...';
-                    submitBtnIcon.classList.add('d-none');
                     submitBtnSpinner.classList.remove('d-none');
                 });
 
                 window.addEventListener('pageshow', function () {
                     submitBtn.disabled = false;
                     submitBtnText.textContent = 'Masuk';
-                    submitBtnIcon.classList.remove('d-none');
                     submitBtnSpinner.classList.add('d-none');
                 });
             }
