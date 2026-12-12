@@ -13,12 +13,16 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
-        .portal-card { max-width: 450px; width: 100%; padding: 2rem; background: #fff; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
-        .nav-pills .nav-link { color: #6b7280; font-weight: 600; border-radius: 8px; }
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 16px; margin: 0; overflow-x: hidden; }
+        .portal-card { max-width: 450px; width: 100%; padding: 1.75rem; background: #fff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 8px 20px -6px rgba(15,23,42,0.08); }
+        .nav-pills .nav-link { color: #475569; font-weight: 600; border-radius: 8px; min-height: 44px; }
         .nav-pills .nav-link.active { background-color: #2563EB; color: #fff; }
+        .form-control, .btn { min-height: 44px; }
         #reader { width: 100%; border-radius: 8px; overflow: hidden; border: none !important; }
-        #reader video { border-radius: 8px; object-fit: cover; transform: scaleX(-1); }
+        #reader video { width: 100% !important; border-radius: 8px; object-fit: cover; transform: scaleX(-1); }
+        @media (max-width: 480px) {
+            .portal-card { padding: 1.25rem; }
+        }
     </style>
 </head>
 <body>
@@ -134,7 +138,13 @@
                 // Gunakan kamera belakang (environment) secara default
                 html5QrCode.start(
                     { facingMode: "environment" }, 
-                    { fps: 10, qrbox: { width: 250, height: 250 } },
+                    {
+                        fps: 10,
+                        qrbox: function(viewfinderWidth, viewfinderHeight) {
+                            const size = Math.max(160, Math.min(240, Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.72)));
+                            return { width: size, height: size };
+                        }
+                    },
                     onScanSuccess,
                     onScanFailure
                 ).catch((err) => {

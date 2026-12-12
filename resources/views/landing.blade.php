@@ -23,6 +23,7 @@
             display: flex;
             flex-direction: column;
             position: relative;
+            overflow-x: hidden;
         }
 
         /* Latar Belakang Solid */
@@ -32,20 +33,23 @@
 
         /* Hero Section */
         .hero-section {
-            padding: 3rem 1rem 2rem;
+            padding: 2.5rem 1rem 1.75rem;
             text-align: center;
         }
 
         .logo-container {
             display: flex;
+            flex-wrap: wrap;
             justify-content: center;
             align-items: center;
-            gap: 2rem;
+            gap: 1rem 1.75rem;
             margin-bottom: 1.5rem;
         }
 
         .logo-container img {
-            max-height: 80px;
+            max-height: 76px;
+            max-width: 100%;
+            width: auto;
             object-fit: contain;
         }
 
@@ -122,39 +126,47 @@
 
         .footer {
             margin-top: auto;
-            padding: 1.5rem 0;
+            padding: 1.25rem 1rem;
             text-align: center;
-            color: #64748b;
+            color: #475569;
             font-size: 0.85rem;
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(5px);
+            background: rgba(255, 255, 255, 0.9);
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
         }
 
         .social-icons a {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 32px;
-            height: 32px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             background-color: #2563EB;
             color: white;
             text-decoration: none;
-            margin: 0 0.3rem;
             transition: transform 0.2s, background-color 0.2s;
         }
 
         .social-icons a:hover {
-            transform: scale(1.1);
+            transform: scale(1.06);
             background-color: #1d4ed8;
             color: white;
         }
         
         @media (max-width: 768px) {
-            .hero-title { font-size: 1.8rem; }
-            .hero-subtitle { font-size: 0.9rem; }
-            .logo-container img { max-height: 60px; }
-            .menu-card { padding: 1.5rem 1rem; }
+            .hero-section { padding: 1.75rem 0.5rem 1.25rem; }
+            .hero-title { font-size: 1.55rem; }
+            .hero-subtitle { font-size: 0.9rem; margin-bottom: 1.5rem; }
+            .logo-container { gap: 0.85rem 1.25rem; }
+            .logo-container img { max-height: 52px; }
+            .menu-card { padding: 1.4rem 1rem; }
         }
     </style>
 </head>
@@ -174,10 +186,10 @@
             <p class="hero-subtitle">Inovasi - Kreatifitas - Kreadibilitas</p>
         </div>
 
-        <div class="row justify-content-center g-4 max-w-4xl mx-auto mb-5" style="max-width: 900px; width: 100%;">
+        <div class="row justify-content-center g-3 g-md-4 mx-auto mb-5" style="max-width: 900px; width: 100%;">
             
             <!-- Menu 1 -->
-            <div class="col-md-6 col-lg-3 col-sm-6 col-10 mx-auto mx-sm-0">
+            <div class="col-12 col-sm-6 col-lg-3">
                 <a href="https://arjunaproductionsgruphome1.odoo.com/" target="_blank" class="menu-card">
                     <x-icon name="globe" :size="44" class="menu-icon" />
                     <h3 class="menu-title">Arjuna Group</h3>
@@ -186,7 +198,7 @@
             </div>
 
             <!-- Menu 2 -->
-            <div class="col-md-6 col-lg-3 col-sm-6 col-10 mx-auto mx-sm-0">
+            <div class="col-12 col-sm-6 col-lg-3">
                 <a href="https://arjuna-productions-grup.odoo.com/" target="_blank" class="menu-card menu-card-maroon">
                     <x-icon name="printer" :size="44" class="menu-icon" />
                     <h3 class="menu-title">Ragi Ragi ID</h3>
@@ -195,7 +207,7 @@
             </div>
 
             <!-- Menu Login -->
-            <div class="col-md-6 col-lg-3 col-sm-6 col-10 mx-auto mx-sm-0">
+            <div class="col-12 col-sm-6 col-lg-3">
                 <a href="{{ route('login') }}" class="menu-card">
                     <x-icon name="dashboard" :size="44" class="menu-icon" />
                     <h3 class="menu-title">Login App</h3>
@@ -204,7 +216,7 @@
             </div>
 
             <!-- Menu Izin -->
-            <div class="col-md-6 col-lg-3 col-sm-6 col-10 mx-auto mx-sm-0">
+            <div class="col-12 col-sm-6 col-lg-3">
                 <a href="{{ route('portal.izin.index') }}" class="menu-card">
                     <x-icon name="document" :size="44" class="menu-icon" />
                     <h3 class="menu-title">Izin Siswa</h3>

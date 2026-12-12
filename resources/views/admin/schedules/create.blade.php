@@ -7,6 +7,7 @@
     /* Styling khusus mengikuti referensi gambar */
     .roster-table-wrapper {
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
         border-radius: 8px;
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
@@ -85,7 +86,7 @@
 </style>
 
 <div class="container-fluid p-0">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h4 class="fw-bold mb-1" style="color: #111827;">Tabel Roster Mingguan</h4>
             <p class="text-neutral small mb-0">Isi mapel dan guru pada kotak yang tersedia. Kosongkan jika tidak ada pelajaran.</p>

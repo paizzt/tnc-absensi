@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container-fluid p-0">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h4 class="fw-bold mb-1" style="color: #111827;">Pengaturan Sistem Sekolah</h4>
             <p class="text-neutral small mb-0">Atur jam operasional gerbang, roster, dan notifikasi WhatsApp.</p>
@@ -21,9 +21,9 @@
     @role('Super Admin')
     <div class="card border-0 shadow-sm rounded-3 mb-4 bg-light">
         <div class="card-body p-3">
-            <form action="{{ route('admin.settings.index') }}" method="GET" class="d-flex align-items-center">
-                <label class="fw-semibold text-primary me-3 mb-0" style="white-space: nowrap;"><x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:</label>
-                <select name="school_id" class="form-select border-primary" onchange="this.form.submit()" style="max-width: 400px;">
+            <form action="{{ route('admin.settings.index') }}" method="GET" class="filter-bar-form">
+                <label class="fw-semibold text-primary filter-bar-label"><x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:</label>
+                <select name="school_id" class="form-select border-primary filter-bar-control" onchange="this.form.submit()">
                     <option value="">-- Pilih Sekolah --</option>
                     @foreach($schools as $school)
                         <option value="{{ $school->id }}" {{ ($selectedSchoolId == $school->id) ? 'selected' : '' }}>
@@ -64,8 +64,8 @@
                 </div>
 
                 <h6 class="fw-bold text-dark mb-3 border-bottom pb-2 mt-5"><x-icon name="calendar" :size="18" class="me-1" /> Konfigurasi Roster / Jadwal Pelajaran</h6>
-                <div class="row mb-4">
-                    <div class="col-md-3 mb-3 mb-md-0">
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-sm-6 col-lg-3">
                         <label class="form-label text-neutral small fw-semibold">Jumlah Hari Sekolah</label>
                         <select class="form-select" name="school_days" required>
                             <option value="5" {{ ($setting->school_days ?? 6) == 5 ? 'selected' : '' }}>5 Hari (Senin - Jumat)</option>
@@ -73,7 +73,7 @@
                         </select>
                         <div class="form-text small">Jadwal 5 atau 6 hari.</div>
                     </div>
-                    <div class="col-md-3 mb-3 mb-md-0">
+                    <div class="col-12 col-sm-6 col-lg-3">
                         <label class="form-label text-neutral small fw-semibold">Durasi 1 Jam Mapel</label>
                         <div class="input-group">
                             <input type="number" class="form-control" name="lesson_duration" value="{{ $setting->lesson_duration }}" min="15" max="120" required>
@@ -81,7 +81,7 @@
                         </div>
                         <div class="form-text small">Contoh: 45 Menit.</div>
                     </div>
-                    <div class="col-md-3 mb-3 mb-md-0">
+                    <div class="col-12 col-sm-6 col-lg-3">
                         <label class="form-label text-neutral small fw-semibold">Istirahat Setelah Jam-</label>
                         <select class="form-select" name="break_after_lesson" required>
                             @for($i = 1; $i <= 8; $i++)
@@ -90,7 +90,7 @@
                         </select>
                         <div class="form-text small">Contoh: Setelah jam 4.</div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-12 col-sm-6 col-lg-3">
                         <label class="form-label text-neutral small fw-semibold">Durasi Istirahat</label>
                         <div class="input-group">
                             <input type="number" class="form-control" name="break_duration" value="{{ $setting->break_duration }}" min="5" max="60" required>

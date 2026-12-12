@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container-fluid p-0">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h4 class="fw-bold mb-1" style="color: #111827;">Data Pengguna</h4>
             <p class="text-neutral small mb-0">Kelola akun Admin, Petugas Piket, Wali Kelas, dan Guru.</p>
@@ -30,11 +30,11 @@
     @role('Super Admin')
     <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white">
         <div class="card-body p-3">
-            <form action="{{ route('users.index') }}" method="GET" class="d-flex align-items-center">
-                <label class="fw-semibold text-primary me-3 mb-0" style="white-space: nowrap;">
+            <form action="{{ route('users.index') }}" method="GET" class="filter-bar-form">
+                <label class="fw-semibold text-primary filter-bar-label">
                     <x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:
                 </label>
-                <select name="school_id" class="form-select border-primary" onchange="this.form.submit()" style="max-width: 400px;">
+                <select name="school_id" class="form-select border-primary filter-bar-control" onchange="this.form.submit()">
                     <option value="">-- Semua Sekolah --</option>
                     @foreach($schools as $school)
                         <option value="{{ $school->id }}" {{ ($selectedSchoolId == $school->id) ? 'selected' : '' }}>
@@ -96,13 +96,15 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-end">
-                                <a href="{{ route('users.edit', $u->id) }}" class="btn btn-sm btn-outline-warning text-dark me-1" title="Edit Pengguna">Edit</a>
-                                @if(Auth::id() !== $u->id)
-                                <form action="{{ route('users.destroy', $u->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus akun pengguna ini secara permanen?');">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus Pengguna">Hapus</button>
-                                </form>
-                                @endif
+                                <div class="d-flex justify-content-end gap-2 flex-nowrap">
+                                    <a href="{{ route('users.edit', $u->id) }}" class="btn btn-sm btn-outline-warning text-dark" title="Edit Pengguna">Edit</a>
+                                    @if(Auth::id() !== $u->id)
+                                    <form action="{{ route('users.destroy', $u->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus akun pengguna ini secara permanen?');">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus Pengguna">Hapus</button>
+                                    </form>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                         @empty

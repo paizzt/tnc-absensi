@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container-fluid p-0">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h4 class="fw-bold mb-1" style="color: #111827;">Master Kelas</h4>
             <p class="text-neutral small mb-0">Kelola data kelas dan tugaskan Wali Kelas.</p>
@@ -22,11 +22,11 @@
     @role('Super Admin')
     <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white">
         <div class="card-body p-3">
-            <form action="{{ route('admin.classrooms.index') }}" method="GET" class="d-flex align-items-center">
-                <label class="fw-semibold text-primary me-3 mb-0" style="white-space: nowrap;">
+            <form action="{{ route('admin.classrooms.index') }}" method="GET" class="filter-bar-form">
+                <label class="fw-semibold text-primary filter-bar-label">
                     <x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:
                 </label>
-                <select name="school_id" class="form-select border-primary" onchange="this.form.submit()" style="max-width: 400px;">
+                <select name="school_id" class="form-select border-primary filter-bar-control" onchange="this.form.submit()">
                     <option value="">-- Pilih Sekolah --</option>
                     @foreach($schools as $school)
                         <option value="{{ $school->id }}" {{ ($selectedSchoolId == $school->id) ? 'selected' : '' }}>
@@ -68,11 +68,13 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-end">
-                                <button class="btn btn-sm btn-outline-warning text-dark me-1" data-bs-toggle="modal" data-bs-target="#editModal{{ $class->id }}" title="Edit Kelas">Edit</button>
-                                <form action="{{ route('admin.classrooms.destroy', $class->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus data kelas ini?');">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus Kelas">Hapus</button>
-                                </form>
+                                <div class="d-flex justify-content-end gap-2 flex-nowrap">
+                                    <button class="btn btn-sm btn-outline-warning text-dark" data-bs-toggle="modal" data-bs-target="#editModal{{ $class->id }}" title="Edit Kelas">Edit</button>
+                                    <form action="{{ route('admin.classrooms.destroy', $class->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus data kelas ini?');">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus Kelas">Hapus</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
 

@@ -5,67 +5,106 @@
 @section('content')
 <style>
     #reader video {
+        width: 100% !important;
         transform: scaleX(-1);
     }
+
+    .gate-mode-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.45rem;
+    }
+
+    .gate-mode-grid .btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.45rem 0.5rem;
+        border-radius: 8px !important;
+        white-space: nowrap;
+    }
+
+    .gate-student-photo {
+        width: 140px;
+        height: 140px;
+        object-fit: cover;
+    }
+
+    @media (max-width: 575.98px) {
+        .gate-mode-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .gate-student-photo {
+            width: 110px;
+            height: 110px;
+        }
+    }
 </style>
-<div class="container-fluid p-0 d-flex flex-column" style="min-height: 80vh;">
-    <div class="row flex-grow-1 g-4">
+<div class="container-fluid p-0">
+    <div class="row g-3 g-lg-4 align-items-stretch">
         
-        <div class="col-md-5 d-flex flex-column bg-white rounded-4 shadow-sm p-4 border">
-            <div class="text-center mb-3">
-                <h5 class="fw-bold mb-1" style="color: var(--primary);">KAMERA PEMINDAI</h5>
-                <p class="text-neutral small">Arahkan QR Code Siswa ke kotak kamera atau gunakan barcode scanner</p>
-            </div>
-
-            <!-- Mode Scanner -->
-            <div class="mb-3">
-                <label class="form-label small fw-bold text-muted mb-1 text-uppercase">Pilih Mode Scan:</label>
-                <div class="btn-group w-100 shadow-sm" role="group" id="scan_mode_group">
-                    <input type="radio" class="btn-check" name="scan_mode" id="mode_auto" value="auto" checked>
-                    <label class="btn btn-outline-primary btn-sm fw-semibold py-2" for="mode_auto">
-                        <x-icon name="swap" :size="16" class="me-1" /> Otomatis
-                    </label>
-                    
-                    <input type="radio" class="btn-check" name="scan_mode" id="mode_exit" value="exit">
-                    <label class="btn btn-outline-warning btn-sm fw-semibold py-2" for="mode_exit">
-                        <x-icon name="door" :size="16" class="me-1" /> Izin Keluar
-                    </label>
-
-                    <input type="radio" class="btn-check" name="scan_mode" id="mode_return" value="return">
-                    <label class="btn btn-outline-success btn-sm fw-semibold py-2" for="mode_return">
-                        <x-icon name="login-return" :size="16" class="me-1" /> Kembali
-                    </label>
+        <div class="col-12 col-lg-5">
+            <div class="d-flex flex-column bg-white rounded-4 shadow-sm p-3 p-md-4 border h-100">
+                <div class="text-center mb-3">
+                    <h5 class="fw-bold mb-1" style="color: var(--primary);">KAMERA PEMINDAI</h5>
+                    <p class="text-neutral small mb-0">Arahkan QR Code Siswa ke kotak kamera atau gunakan barcode scanner</p>
                 </div>
-                <div class="form-text small mt-1 text-muted" id="mode_help_text">
-                    Mode Otomatis mencatat absen masuk di pagi hari, konfirmasi izin jika ada, dan absen pulang.
-                </div>
-            </div>
-            
-            <div id="reader" class="w-100 rounded-3 overflow-hidden border border-2 border-primary border-opacity-25 shadow-inner mb-3" style="background-color: #000;"></div>
-            
-            <div id="scan_status" class="alert w-100 text-center d-none fw-medium" role="alert"></div>
-            
-            <div class="mt-auto pt-3 border-top text-center">
-                <p class="text-muted small mb-2">Gunakan kamera belakang untuk HP, Webcam untuk Laptop, atau Barcode Scanner USB.</p>
-                <button id="swapCamera" class="btn btn-sm btn-light border text-primary px-4">Tukar</button>
-            </div>
-        </div>
 
-        <div class="col-md-7 d-flex flex-column justify-content-center bg-white rounded-4 shadow-sm p-5 border">
-            <div class="text-center" id="result_area">
-                <div class="mb-4 position-relative d-inline-block">
-                    <img src="https://ui-avatars.com/api/?name=Siswa&background=f3f4f6&color=6B7280&size=150" id="student_photo" class="rounded-circle border shadow-sm" alt="Foto Siswa" style="width: 150px; height: 150px; object-fit: cover;">
-                    
-                    <div id="success_badge" class="position-absolute bottom-0 end-0 bg-success rounded-circle border border-white border-4 d-none" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
-                        <span class="text-white fw-bold fs-5"><x-icon name="check" :size="20" /></span>
+                <!-- Mode Scanner -->
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted mb-1 text-uppercase">Pilih Mode Scan:</label>
+                    <div class="gate-mode-grid" role="group" id="scan_mode_group" aria-label="Pilih mode pemindaian">
+                        <input type="radio" class="btn-check" name="scan_mode" id="mode_auto" value="auto" checked>
+                        <label class="btn btn-outline-primary btn-sm fw-semibold" for="mode_auto">
+                            <x-icon name="swap" :size="16" /> <span>Otomatis</span>
+                        </label>
+                        
+                        <input type="radio" class="btn-check" name="scan_mode" id="mode_exit" value="exit">
+                        <label class="btn btn-outline-warning btn-sm fw-semibold" for="mode_exit">
+                            <x-icon name="door" :size="16" /> <span>Izin Keluar</span>
+                        </label>
+
+                        <input type="radio" class="btn-check" name="scan_mode" id="mode_return" value="return">
+                        <label class="btn btn-outline-success btn-sm fw-semibold" for="mode_return">
+                            <x-icon name="login-return" :size="16" /> <span>Kembali</span>
+                        </label>
+                    </div>
+                    <div class="form-text small mt-1 text-muted" id="mode_help_text">
+                        Mode Otomatis mencatat absen masuk di pagi hari, konfirmasi izin jika ada, dan absen pulang.
                     </div>
                 </div>
                 
-                <h2 class="fw-bold mb-1" id="res_name">-</h2>
-                <h6 class="text-neutral mb-4" id="res_nis">Menunggu pindaian...</h6>
+                <div id="reader" class="w-100 rounded-3 overflow-hidden border border-2 border-primary border-opacity-25 shadow-inner mb-3" style="background-color: #000;"></div>
                 
-                <div class="p-3 rounded-3" id="res_box" style="background-color: #f8f9fa;">
-                    <h4 class="fw-bold mb-0" id="res_msg" style="color: #6B7280;">Siap memindai kehadiran</h4>
+                <div id="scan_status" class="alert w-100 text-center d-none fw-medium" role="alert"></div>
+                
+                <div class="mt-auto pt-3 border-top text-center">
+                    <p class="text-muted small mb-2">Gunakan kamera belakang untuk HP, Webcam untuk Laptop, atau Barcode Scanner USB.</p>
+                    <button id="swapCamera" class="btn btn-light border text-primary px-4 fw-semibold">Tukar Kamera</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+            <div class="d-flex flex-column justify-content-center bg-white rounded-4 shadow-sm p-4 p-lg-5 border h-100">
+                <div class="text-center" id="result_area">
+                    <div class="mb-3 mb-md-4 position-relative d-inline-block">
+                        <img src="https://ui-avatars.com/api/?name=Siswa&background=f3f4f6&color=6B7280&size=150" id="student_photo" class="rounded-circle border shadow-sm gate-student-photo" alt="Foto Siswa">
+                        
+                        <div id="success_badge" class="position-absolute bottom-0 end-0 bg-success rounded-circle border border-white border-4 d-none" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                            <span class="text-white fw-bold fs-5"><x-icon name="check" :size="20" /></span>
+                        </div>
+                    </div>
+                    
+                    <h2 class="fw-bold mb-1" id="res_name">-</h2>
+                    <h6 class="text-neutral mb-3 mb-md-4" id="res_nis">Menunggu pindaian...</h6>
+                    
+                    <div class="p-3 rounded-3" id="res_box" style="background-color: #f8f9fa;">
+                        <h4 class="fw-bold mb-0 fs-5 fs-md-4" id="res_msg" style="color: #475569;">Siap memindai kehadiran</h4>
+                    </div>
                 </div>
             </div>
         </div>
@@ -132,7 +171,10 @@
         // Konfigurasi visual kamera
         const config = { 
             fps: 10, 
-            qrbox: { width: 250, height: 250 },
+            qrbox: function(viewfinderWidth, viewfinderHeight) {
+                const size = Math.max(160, Math.min(250, Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.72)));
+                return { width: size, height: size };
+            },
             aspectRatio: 1.0
         };
 

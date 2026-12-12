@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container-fluid p-0">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h4 class="fw-bold mb-1" style="color: #111827;">Profil Sekolah</h4>
             <p class="text-neutral small mb-0">Kelola profil dan informasi kontak institusi sekolah.</p>
@@ -24,11 +24,11 @@
     @role('Super Admin')
     <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white">
         <div class="card-body p-3">
-            <form action="{{ route('schools.index') }}" method="GET" class="d-flex align-items-center">
-                <label class="fw-semibold text-primary me-3 mb-0" style="white-space: nowrap;">
+            <form action="{{ route('schools.index') }}" method="GET" class="filter-bar-form">
+                <label class="fw-semibold text-primary filter-bar-label">
                     <x-icon name="search" :size="16" class="me-1" /> Cari Sekolah:
                 </label>
-                <div class="input-group" style="max-width: 400px;">
+                <div class="input-group filter-bar-control">
                     <input type="text" class="form-control border-primary" name="search" placeholder="Masukkan NPSN atau Nama..." value="{{ request('search') }}">
                     <button class="btn btn-primary px-3" type="submit">Cari</button>
                 </div>

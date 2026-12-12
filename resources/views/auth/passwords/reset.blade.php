@@ -21,22 +21,27 @@
             flex-direction: column; 
             align-items: center; 
             justify-content: center; 
-            padding: 20px; 
+            padding: 16px; 
             margin: 0;
+            overflow-x: hidden;
         }
         .login-card { 
-            border: none; 
+            border: 1px solid #e2e8f0; 
             border-radius: 12px; 
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08); 
             width: 100%; 
             max-width: 400px; 
-            padding: 2.5rem 2rem; 
+            padding: 2rem 1.75rem; 
             background: #fff; 
         }
+        .form-control, .btn { min-height: 44px; }
         .btn-primary { background-color: #2563EB; border-color: #2563EB; font-weight: 500; }
         .btn-primary:hover { background-color: #1d4ed8; border-color: #1d4ed8; }
         .form-control:focus { border-color: #2563EB; box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.25); }
-        .text-neutral { color: #6B7280; }
+        .text-neutral { color: #475569; }
+        @media (max-width: 480px) {
+            .login-card { padding: 1.5rem 1.25rem; }
+        }
     </style>
 </head>
 <body>

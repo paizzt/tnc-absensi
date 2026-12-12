@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container-fluid p-0">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h4 class="fw-bold mb-1" style="color: #111827;">Form Input Siswa</h4>
             <p class="text-neutral small mb-0">Kode rahasia QR Code akan dibuat otomatis oleh sistem.</p>
@@ -90,7 +90,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end border-top pt-4">
-                    <button type="submit" class="btn btn-primary px-4 fw-medium" {{ $classrooms->isEmpty()</button>
+                    <button type="submit" class="btn btn-primary px-4 fw-medium" {{ $classrooms->isEmpty() ? 'disabled' : '' }}>Simpan</button>
                 </div>
             </form>
         </div>

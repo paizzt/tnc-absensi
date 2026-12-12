@@ -290,6 +290,7 @@
         .att-filter-select,
         .att-filter-reset {
             width: 100%;
+            min-width: 0;
         }
 
         .att-grid {

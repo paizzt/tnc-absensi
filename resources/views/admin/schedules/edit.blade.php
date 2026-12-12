@@ -4,7 +4,7 @@
 
 @section('content')
 <style>
-    .roster-table-wrapper { overflow-x: auto; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .roster-table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
     .roster-table { width: 100%; min-width: 1200px; border-collapse: collapse; background-color: #fff; }
     .roster-table th { background-color: #145f4e; color: #fff; text-align: center; padding: 12px 8px; border: 1px solid #104a3d; }
     .roster-table th .time-slot { font-size: 0.7rem; color: #a7f3d0; display: block; margin-top: 4px; }
@@ -19,7 +19,7 @@
 </style>
 
 <div class="container-fluid p-0">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h4 class="fw-bold mb-1 text-dark">Ubah Roster Kelas: {{ $classroom->name }}</h4>
             <p class="text-neutral small mb-0">Ubah mapel/guru pada kotak yang diinginkan.</p>

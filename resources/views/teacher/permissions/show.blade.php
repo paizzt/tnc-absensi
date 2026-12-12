@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container-fluid p-0">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h4 class="fw-bold mb-1" style="color: #111827;">Validasi Dokumen & Keamanan</h4>
             <p class="text-neutral small mb-0">Pastikan wajah pada foto sinkron dengan identitas pengirim.</p>
@@ -20,11 +20,11 @@
         <div class="col-lg-7 mb-4 mb-lg-0">
             <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-body p-4 p-md-5">
-                    <div class="d-flex align-items-center mb-4">
-                        <div class="me-3">
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+                        <div>
                             <span class="badge {{ $permission->type == 'Sakit' ? 'bg-warning' : 'bg-info' }} bg-opacity-75 px-3 py-2 fs-6">{{ $permission->type }}</span>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <h5 class="fw-bold mb-0 text-dark">{{ $permission->student->name }}</h5>
                             <p class="text-muted small mb-0">{{ $permission->student->classroom->name }}</p>
                         </div>

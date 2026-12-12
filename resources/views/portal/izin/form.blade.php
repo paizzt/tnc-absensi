@@ -13,25 +13,32 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; padding: 20px 0; }
-        .form-container { max-width: 500px; margin: auto; background: #fff; border-radius: 12px; padding: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; padding: 16px 0; margin: 0; overflow-x: hidden; }
+        .form-container { max-width: 500px; width: 100%; margin: auto; background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 24px; box-shadow: 0 4px 6px rgba(15,23,42,0.05); }
+        .form-control, .form-select, .btn { min-height: 44px; }
+        .btn-back-icon { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .btn-primary { background-color: #2563EB; border-color: #2563EB; }
         .btn-primary:hover { background-color: #1d4ed8; border-color: #1d4ed8; }
-        .btn-outline-secondary { color: #6b7280; border-color: #d1d5db; }
-        .btn-outline-secondary:hover { background-color: #f3f4f6; color: #374151; }
+        .btn-outline-secondary { color: #475569; border-color: #cbd5e1; }
+        .btn-outline-secondary:hover { background-color: #f3f4f6; color: #0f172a; }
         .form-control:focus, .form-select:focus { border-color: #2563EB; box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.25); }
         #video-container { background: #000; border-radius: 8px; overflow: hidden; position: relative; margin-bottom: 10px; }
         #video, #photo-preview { width: 100%; display: block; }
+        @media (max-width: 575.98px) {
+            .form-container { padding: 18px 16px; }
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="form-container">
-            <div class="d-flex align-items-center border-bottom pb-3 mb-4">
-                <a href="{{ route('portal.izin.index') }}" class="btn btn-sm btn-light border me-3">Aksi</a>
-                <div>
+            <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-4">
+                <a href="{{ route('portal.izin.index') }}" class="btn btn-light border btn-back-icon" aria-label="Kembali">
+                    <x-icon name="arrow-left" :size="18" />
+                </a>
+                <div class="min-w-0">
                     <h5 class="fw-bold mb-0 text-dark">Formulir Kehadiran</h5>
-                    <span class="text-muted small">Siswa: {{ $student->name }} ({{ $student->classroom->name }})</span>
+                    <span class="text-muted small d-block text-truncate">Siswa: {{ $student->name }} ({{ $student->classroom->name }})</span>
                 </div>
             </div>
 

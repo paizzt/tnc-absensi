@@ -4,9 +4,9 @@
 
 @section('content')
 <div class="container-fluid p-0">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <h4 class="fw-bold mb-0" style="color: #111827;">Master Mata Pelajaran</h4>
-        <button class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#createModal">+</button>
+        <button class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#createModal">Tambah</button>
     </div>
 
     @if(session('success'))
@@ -32,9 +32,9 @@
     @role('Super Admin')
     <div class="card border-0 shadow-sm rounded-3 mb-4 bg-light">
         <div class="card-body p-3">
-            <form action="{{ route('admin.subjects.index') }}" method="GET" class="d-flex align-items-center">
-                <label class="fw-semibold text-primary me-3 mb-0" style="white-space: nowrap;"><x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:</label>
-                <select name="school_id" class="form-select border-primary" onchange="this.form.submit()" style="max-width: 400px;">
+            <form action="{{ route('admin.subjects.index') }}" method="GET" class="filter-bar-form">
+                <label class="fw-semibold text-primary filter-bar-label"><x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:</label>
+                <select name="school_id" class="form-select border-primary filter-bar-control" onchange="this.form.submit()">
                     <option value="">-- Pilih Sekolah --</option>
                     @foreach($schools as $school)
                         <option value="{{ $school->id }}" {{ ($selectedSchoolId == $school->id) ? 'selected' : '' }}>

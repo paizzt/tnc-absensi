@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container-fluid p-0">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h4 class="fw-bold mb-1" style="color: #111827;">Tambah Banner Baru</h4>
             <p class="text-neutral small mb-0">Unggah gambar untuk slider halaman login.</p>
@@ -37,14 +37,14 @@
                     @error('image')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
-                <div class="row mb-4">
+                <div class="row g-3 mb-4">
                     <div class="col-md-6">
                         <label class="form-label text-neutral small fw-semibold">Urutan Tampil <span class="text-danger">*</span></label>
                         <input type="number" class="form-control @error('order') is-invalid @enderror" name="order" value="{{ old('order', 0) }}" required min="0">
                         <div class="form-text small">Angka terkecil akan tampil lebih dulu.</div>
                         @error('order')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
-                    <div class="col-md-6 d-flex align-items-end">
+                    <div class="col-md-6 d-flex align-items-md-end">
                         <div class="form-check form-switch fs-5 mb-2">
                             <input class="form-check-input" type="checkbox" role="switch" id="is_active" name="is_active" value="1" checked>
                             <label class="form-check-label fs-6 ms-2 text-dark" for="is_active">Langsung Aktifkan?</label>

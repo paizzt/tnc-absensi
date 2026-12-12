@@ -26,9 +26,9 @@
     @role('Super Admin')
     <div class="card border-0 shadow-sm rounded-3 mb-4 bg-light">
         <div class="card-body p-3">
-            <form action="{{ route('admin.reports.index') }}" method="GET" class="d-flex align-items-center">
-                <label class="fw-semibold text-primary me-3 mb-0"><x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:</label>
-                <select name="school_id" class="form-select border-primary" onchange="this.form.submit()" style="max-width: 400px;">
+            <form action="{{ route('admin.reports.index') }}" method="GET" class="filter-bar-form">
+                <label class="fw-semibold text-primary filter-bar-label"><x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:</label>
+                <select name="school_id" class="form-select border-primary filter-bar-control" onchange="this.form.submit()">
                     <option value="">-- Pilih Sekolah --</option>
                     @foreach($schools as $school)
                         <option value="{{ $school->id }}" {{ ($selectedSchoolId == $school->id) ? 'selected' : '' }}>{{ $school->name }}</option>
@@ -128,9 +128,9 @@
                     </div>
                 </div>
 
-                <div class="mb-5">
+                <div class="mb-4">
                     <label class="form-label text-dark fw-semibold small">Format Cetak <span class="text-danger">*</span></label>
-                    <div class="d-flex gap-3">
+                    <div class="d-flex flex-column flex-sm-row gap-3">
                         <div class="form-check border rounded p-3 flex-fill bg-light">
                             <input class="form-check-input ms-1" type="radio" name="format" id="f_pdf" value="pdf" checked>
                             <label class="form-check-label ms-2 fw-medium" for="f_pdf">
@@ -218,7 +218,7 @@
                 <p class="text-secondary small px-2 mb-4" id="emailConfirmModalDesc">
                     Apakah Anda yakin ingin mengirimkan rekap laporan kehadiran ke seluruh siswa & wali murid yang memiliki email terdaftar?
                 </p>
-                <div class="d-flex gap-2 justify-content-center">
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
                     <button type="button" class="btn btn-light px-4 py-2 rounded-3 fw-semibold text-secondary" data-bs-dismiss="modal">
                         Batal
                     </button>

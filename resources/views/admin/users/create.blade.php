@@ -65,8 +65,8 @@
                     </div>
                 </div>
 
-                <div class="text-end border-top pt-3">
-                    <a href="{{ route('users.index') }}" class="btn btn-light border px-4 me-2">Batal</a>
+                <div class="d-flex flex-wrap justify-content-end gap-2 border-top pt-3">
+                    <a href="{{ route('users.index') }}" class="btn btn-light border px-4">Batal</a>
                     <button type="submit" class="btn btn-primary fw-bold px-4">Simpan</button>
                 </div>
             </form>

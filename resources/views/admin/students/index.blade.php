@@ -4,16 +4,16 @@
 
 @section('content')
 <div class="container-fluid p-0">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start align-items-md-center gap-3 mb-4">
         <div>
             <h4 class="fw-bold mb-1" style="color: #111827;">Manajemen Siswa</h4>
             <p class="text-neutral small mb-0">Kelola data, cetak ID Card (QR), atau impor dari Excel.</p>
         </div>
-        <div>
+        <div class="d-flex flex-wrap gap-2">
             @role('Super Admin')
-            <a href="{{ route('admin.students.bulk_print', ['school_id' => $selectedSchoolId ?? '']) }}" class="btn btn-warning btn-sm px-3 me-2 fw-medium text-dark shadow-sm">Cetak</a>
+            <a href="{{ route('admin.students.bulk_print', ['school_id' => $selectedSchoolId ?? '']) }}" class="btn btn-warning btn-sm px-3 fw-medium text-dark shadow-sm">Cetak</a>
             @endrole
-            <button class="btn btn-success btn-sm px-3 me-2 fw-medium shadow-sm" data-bs-toggle="modal" data-bs-target="#importModal">Import</button>
+            <button class="btn btn-success btn-sm px-3 fw-medium shadow-sm" data-bs-toggle="modal" data-bs-target="#importModal">Import</button>
             <a href="{{ route('admin.students.create', ['school_id' => $selectedSchoolId ?? '']) }}" class="btn btn-primary btn-sm px-3 shadow-sm">Tambah</a>
         </div>
     </div>
@@ -35,36 +35,40 @@
     <!-- FILTER -->
     <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white">
         <div class="card-body p-3">
-            <form action="{{ route('admin.students.index') }}" method="GET" class="d-flex align-items-center flex-wrap gap-3">
+            <form action="{{ route('admin.students.index') }}" method="GET" class="row g-3 align-items-center">
                 @role('Super Admin')
-                <div class="d-flex align-items-center">
-                    <label class="fw-semibold text-primary me-2 mb-0" style="white-space: nowrap;">
-                        <x-icon name="building" :size="18" class="me-1" /> Sekolah:
-                    </label>
-                    <select name="school_id" class="form-select border-primary" onchange="this.form.submit()" style="min-width: 250px;">
-                        <option value="">-- Pilih Sekolah --</option>
-                        @foreach($schools as $school)
-                            <option value="{{ $school->id }}" {{ ($selectedSchoolId == $school->id) ? 'selected' : '' }}>
-                                {{ $school->npsn }} - {{ $school->name }}
-                            </option>
-                        @endforeach
-                    </select>
+                <div class="col-12 col-md-6 col-lg-5">
+                    <div class="filter-bar-form">
+                        <label class="fw-semibold text-primary filter-bar-label">
+                            <x-icon name="building" :size="18" class="me-1" /> Sekolah:
+                        </label>
+                        <select name="school_id" class="form-select border-primary filter-bar-control" onchange="this.form.submit()">
+                            <option value="">-- Pilih Sekolah --</option>
+                            @foreach($schools as $school)
+                                <option value="{{ $school->id }}" {{ ($selectedSchoolId == $school->id) ? 'selected' : '' }}>
+                                    {{ $school->npsn }} - {{ $school->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
                 @endrole
                 
                 @if(isset($classrooms) && count($classrooms) > 0)
-                <div class="d-flex align-items-center">
-                    <label class="fw-semibold text-primary me-2 mb-0" style="white-space: nowrap;">
-                        <x-icon name="classroom" :size="18" class="me-1" /> Kelas:
-                    </label>
-                    <select name="classroom_id" class="form-select border-primary" onchange="this.form.submit()" style="min-width: 200px;">
-                        <option value="">-- Semua Kelas --</option>
-                        @foreach($classrooms as $class)
-                            <option value="{{ $class->id }}" {{ ($selectedClassroomId ?? '') == $class->id ? 'selected' : '' }}>
-                                {{ $class->name }}
-                            </option>
-                        @endforeach
-                    </select>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="filter-bar-form">
+                        <label class="fw-semibold text-primary filter-bar-label">
+                            <x-icon name="classroom" :size="18" class="me-1" /> Kelas:
+                        </label>
+                        <select name="classroom_id" class="form-select border-primary filter-bar-control" onchange="this.form.submit()">
+                            <option value="">-- Semua Kelas --</option>
+                            @foreach($classrooms as $class)
+                                <option value="{{ $class->id }}" {{ ($selectedClassroomId ?? '') == $class->id ? 'selected' : '' }}>
+                                    {{ $class->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
                 @endif
             </form>

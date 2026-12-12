@@ -7,6 +7,7 @@
     /* Styling khusus matriks roster view */
     .roster-table-wrapper {
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
     .roster-table {
         width: 100%;
@@ -79,10 +80,18 @@
     .roster-table td:hover .btn-delete-cell {
         opacity: 1;
     }
+    @media (hover: none), (max-width: 991.98px) {
+        .btn-delete-cell {
+            opacity: 1;
+            position: static;
+            display: inline-block;
+            margin-top: 6px;
+        }
+    }
 </style>
 
 <div class="container-fluid p-0">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h4 class="fw-bold mb-1" style="color: #111827;">Daftar Roster Matriks</h4>
             <p class="text-neutral small mb-0">Klik pada nama kelas untuk melihat dan mengelola daftar mapel secara visual.</p>
@@ -107,11 +116,11 @@
     @role('Super Admin')
     <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white">
         <div class="card-body p-3">
-            <form action="{{ route('admin.schedules.index') }}" method="GET" class="d-flex align-items-center">
-                <label class="fw-semibold text-primary me-3 mb-0" style="white-space: nowrap;">
+            <form action="{{ route('admin.schedules.index') }}" method="GET" class="filter-bar-form">
+                <label class="fw-semibold text-primary filter-bar-label">
                     <x-icon name="building" :size="18" class="me-1" /> Filter Sekolah:
                 </label>
-                <select name="school_id" class="form-select border-primary" onchange="this.form.submit()" style="max-width: 400px;">
+                <select name="school_id" class="form-select border-primary filter-bar-control" onchange="this.form.submit()">
                     <option value="">-- Pilih Sekolah --</option>
                     @foreach($schools as $school)
                         <option value="{{ $school->id }}" {{ ($selectedSchoolId == $school->id) ? 'selected' : '' }}>
@@ -140,12 +149,15 @@
                     <div id="collapse{{ $class->id }}" class="accordion-collapse collapse" aria-labelledby="heading{{ $class->id }}" data-bs-parent="#accordionSchedules">
                         <div class="accordion-body p-0">
                             
-                            <div class="d-flex justify-content-end bg-light p-2 border-bottom">
-                                <a href="{{ route('admin.schedules.edit', $class->id) }}" class="btn btn-sm btn-warning text-dark fw-bold me-2 shadow-sm">Edit</a>
-                                <form action="{{ route('admin.schedules.destroy_class', $class->id) }}" method="POST" class="sweet-delete-form" data-title="Reset Semua Jadwal?" data-text="Seluruh roster di kelas ini akan dihapus secara permanen!">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger fw-bold shadow-sm">Reset</button>
-                                </form>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 bg-light p-2 border-bottom">
+                                <span class="small text-neutral d-lg-none px-1">Geser tabel ke samping untuk melihat semua jam.</span>
+                                <div class="d-flex flex-wrap gap-2 ms-auto">
+                                    <a href="{{ route('admin.schedules.edit', $class->id) }}" class="btn btn-sm btn-warning text-dark fw-bold shadow-sm">Edit</a>
+                                    <form action="{{ route('admin.schedules.destroy_class', $class->id) }}" method="POST" class="sweet-delete-form" data-title="Reset Semua Jadwal?" data-text="Seluruh roster di kelas ini akan dihapus secara permanen!">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-danger fw-bold shadow-sm">Reset</button>
+                                    </form>
+                                </div>
                             </div>
 
                             <div class="roster-table-wrapper">
