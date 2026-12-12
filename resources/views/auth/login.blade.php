@@ -150,15 +150,16 @@
         }
 
         .auth-header {
+            text-align: center;
             margin-bottom: 1.75rem;
         }
 
         .auth-logo {
-            height: 42px;
+            height: 48px;
             width: auto;
             object-fit: contain;
             display: block;
-            margin-bottom: 1.15rem;
+            margin: 0 auto 1rem;
         }
 
         .auth-title {
