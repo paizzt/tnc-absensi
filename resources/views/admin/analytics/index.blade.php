@@ -129,6 +129,7 @@
         const bgColors = statusLabels.map(status => {
             if(status.toLowerCase() === 'hadir') return '#10b981';
             if(status.toLowerCase() === 'terlambat') return '#f59e0b';
+            if(status.toLowerCase() === 'tidak absen pulang') return '#ea580c';
             if(status.toLowerCase() === 'izin') return '#3b82f6';
             if(status.toLowerCase() === 'sakit') return '#8b5cf6';
             if(status.toLowerCase() === 'alpa') return '#ef4444';

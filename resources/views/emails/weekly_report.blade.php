@@ -256,7 +256,8 @@
                                 @php
                                     $st = strtolower($record['status']);
                                     $badgeClass = 'badge-libur';
-                                    if (str_contains($st, 'hadir')) $badgeClass = 'badge-hadir';
+                                    if (str_contains($st, 'tidak absen pulang')) $badgeClass = 'badge-terlambat';
+                                    elseif (str_contains($st, 'hadir')) $badgeClass = 'badge-hadir';
                                     elseif (str_contains($st, 'terlambat')) $badgeClass = 'badge-terlambat';
                                     elseif (str_contains($st, 'izin')) $badgeClass = 'badge-izin';
                                     elseif (str_contains($st, 'sakit')) $badgeClass = 'badge-sakit';

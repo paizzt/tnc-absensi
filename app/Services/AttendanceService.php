@@ -36,6 +36,8 @@ class AttendanceService
         $time = $now->format('H:i:s');
         $settings = SchoolSetting::where('school_id', $schoolId)->first();
 
+        \App\Models\GateAttendance::closeUnclosedPreviousDays(null, $student->id);
+
         $attendance = $this->attendanceRepo->findByStudentAndDate($student->id, $date);
         $isAfternoon = $time >= '12:00:00'; 
 

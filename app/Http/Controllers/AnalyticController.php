@@ -27,6 +27,8 @@ class AnalyticController extends Controller
             if (!$selectedSchoolId) abort(403, 'Akun Anda belum ditugaskan ke sekolah manapun.');
         }
 
+        GateAttendance::closeUnclosedPreviousDays($selectedSchoolId);
+
         // Data 1: Jumlah Siswa per Kelas
         $studentsPerClassQuery = Classroom::withCount(['students' => function ($query) {
             $query->whereNull('deleted_at'); // Asumsikan siswa tidak terhapus

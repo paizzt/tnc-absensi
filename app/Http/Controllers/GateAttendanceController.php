@@ -16,6 +16,10 @@ class GateAttendanceController extends Controller
 {
     public function index()
     {
+        $user = \Illuminate\Support\Facades\Auth::user();
+        $schoolId = ($user && !$user->hasRole('Super Admin')) ? $user->school_id : null;
+        GateAttendance::closeUnclosedPreviousDays($schoolId);
+
         return view('admin.attendances.gate');
     }
 
@@ -28,13 +32,17 @@ class GateAttendanceController extends Controller
             return response()->json(['success' => false, 'message' => 'QR Code tidak dikenali dalam sistem.']);
         }
 
+        // Pastikan absensi hari sebelumnya yang lupa/tidak absen pulang sudah ditutup
+        // sebelum memproses absensi hari ini agar tidak bentrok saat absen masuk
+        GateAttendance::closeUnclosedPreviousDays(null, $student->id);
+
         $now = Carbon::now();
         $today = $now->toDateString();
         $schoolSetting = SchoolSetting::where('school_id', $student->school_id)->first();
         
         // Default pengaturan waktu jika belum diatur
-        $limitTimeIn = $schoolSetting ? Carbon::parse($schoolSetting->time_late) : Carbon::parse('07:15:00');
-        $timeOutStart = $schoolSetting ? Carbon::parse($schoolSetting->time_out) : Carbon::parse('15:00:00');
+        $limitTimeIn = Carbon::parse($today . ' ' . ($schoolSetting ? $schoolSetting->time_late : '07:15:00'));
+        $timeOutStart = Carbon::parse($today . ' ' . ($schoolSetting ? $schoolSetting->time_out : '15:00:00'));
         $mode = $request->input('mode', 'auto'); // 'auto', 'exit' (izin keluar), 'return' (kembali)
 
         $studentData = [

@@ -117,7 +117,9 @@ class ReportController extends Controller
         $students = $studentQuery->orderBy('classroom_id')->orderBy('name')->get()->keyBy('id');
         $studentIds = $students->keys()->toArray();
 
-        // 1. Ambil Gate Attendance (Absen Masuk & Pulang)
+        // 1. Pastikan catatan lupa absen pulang hari sebelumnya sudah diperbarui, lalu ambil Gate Attendance
+        GateAttendance::closeUnclosedPreviousDays($schoolId);
+
         $gateRecords = GateAttendance::where('school_id', $schoolId)
             ->whereIn('student_id', $studentIds)
             ->whereBetween('date', [$request->start_date, $request->end_date])
@@ -281,6 +283,10 @@ class ReportController extends Controller
                         $scanOut = '-';
                     }
                 }
+            }
+
+            if ($gateAtt && $gateAtt->status === GateAttendance::STATUS_NO_CHECKOUT && $scanOut === '-') {
+                $scanOut = GateAttendance::STATUS_NO_CHECKOUT;
             }
 
             $rows[] = [

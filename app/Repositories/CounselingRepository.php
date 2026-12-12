@@ -11,6 +11,8 @@ class CounselingRepository implements CounselingRepositoryInterface
 {
     public function getStudentsWithBadAttendance(string $schoolId)
     {
+        GateAttendance::closeUnclosedPreviousDays($schoolId);
+
         $students = Student::with(['classroom', 'school'])->where('school_id', $schoolId)->get();
         $badStudents = collect();
 
@@ -19,7 +21,7 @@ class CounselingRepository implements CounselingRepositoryInterface
             
             if ($totalDays > 0) {
                 $presentDays = GateAttendance::where('student_id', $student->id)
-                    ->whereIn('status', ['Hadir', 'Terlambat'])->count();
+                    ->whereIn('status', ['Hadir', 'Terlambat', GateAttendance::STATUS_NO_CHECKOUT])->count();
                 
                 $percentage = round(($presentDays / $totalDays) * 100);
                 

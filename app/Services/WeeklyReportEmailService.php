@@ -41,6 +41,9 @@ class WeeklyReportEmailService
         $startStr = $startDate->toDateString();
         $endStr = $endDate->toDateString();
 
+        // Pastikan absensi hari sebelumnya tanpa scan_out sudah berstatus Tidak Absen Pulang
+        GateAttendance::closeUnclosedPreviousDays($schoolId, $student->id);
+
         // Ambil Gate Attendance dalam rentang tanggal
         $gateRecords = GateAttendance::where('student_id', $student->id)
             ->whereBetween('date', [$startStr, $endStr])
@@ -147,9 +150,16 @@ class WeeklyReportEmailService
             // Tentukan status hari ini
             $status = 'Libur';
             if ($gate) {
-                if (strtolower($gate->status) === 'terlambat') {
+                $gateStatusLower = strtolower($gate->status);
+                if ($gateStatusLower === 'terlambat') {
                     $status = 'Terlambat';
                     $totalTerlambat++;
+                    $totalHadir++;
+                } elseif ($gate->status === GateAttendance::STATUS_NO_CHECKOUT) {
+                    $status = GateAttendance::STATUS_NO_CHECKOUT;
+                    if ($scanOut === '-') {
+                        $scanOut = GateAttendance::STATUS_NO_CHECKOUT;
+                    }
                     $totalHadir++;
                 } else {
                     $status = 'Hadir';
