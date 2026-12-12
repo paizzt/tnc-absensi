@@ -95,12 +95,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/analytics', [\App\Http\Controllers\AnalyticController::class, 'index'])->name('analytics.index');
     });
 
-    // 4. AREA GURU (WALI KELAS & GURU MAPEL)
-    Route::middleware(['role:Super Admin|Guru'])->prefix('teacher')->name('teacher.')->group(function () {
+    // 4. AREA GURU, WALI KELAS & GURU BK (ABSENSI MAPEL)
+    Route::middleware(['role:Super Admin|Guru|Guru BK'])->prefix('teacher')->name('teacher.')->group(function () {
         Route::get('/attendances', [TeacherAttendanceController::class, 'index'])->name('attendances.index');
         Route::get('/attendances/{schedule}', [TeacherAttendanceController::class, 'show'])->name('attendances.show');
         Route::post('/attendances/{schedule}', [TeacherAttendanceController::class, 'store'])->name('attendances.store');
-        
+    });
+
+    // 4.5. AREA GURU & WALI KELAS (PERIZINAN & IZIN KELUAR)
+    Route::middleware(['role:Super Admin|Guru'])->prefix('teacher')->name('teacher.')->group(function () {
         Route::get('/permissions', [PermissionApprovalController::class, 'index'])->name('permissions.index');
         Route::get('/permissions/{id}', [PermissionApprovalController::class, 'show'])->name('permissions.show');
         Route::post('/permissions/{id}/approve', [PermissionApprovalController::class, 'approve'])->name('permissions.approve');

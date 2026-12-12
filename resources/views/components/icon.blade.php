@@ -98,6 +98,11 @@
             <path d="m9 6 6 6-6 6"/>
             @break
 
+        @case('arrow-left')
+            <path d="M19 12H5"/>
+            <path d="m11 6-6 6 6 6"/>
+            @break
+
         @case('menu')
             <path d="M4 7h16"/>
             <path d="M4 12h16"/>

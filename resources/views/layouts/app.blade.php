@@ -18,11 +18,17 @@
         $isSuperAdminNav = $user ? $user->hasRole('Super Admin') : false;
         $isWaliKelasNav = isset($isWaliKelas)
             ? $isWaliKelas
-            : ($user ? \App\Models\Classroom::where('teacher_id', $user->id)->exists() : false);
+            : ($user
+                ? \App\Models\Classroom::where('teacher_id', $user->id)
+                    ->when($user->school_id, fn ($q) => $q->where('school_id', $user->school_id))
+                    ->exists()
+                : false);
         $canSeeAdminMaster = $user ? $user->hasAnyRole(['Super Admin', 'Admin Sekolah', 'Kepala Sekolah', 'Guru BK']) : false;
         $canSeeSchoolOps = $user ? $user->hasAnyRole(['Super Admin', 'Admin Sekolah', 'Petugas Piket', 'Kepala Sekolah', 'Guru BK']) : false;
         $canSeeReports = $user ? $user->hasAnyRole(['Super Admin', 'Admin Sekolah', 'Petugas Piket', 'Kepala Sekolah', 'Guru BK', 'Guru']) : false;
         $canTeachNav = $user ? $user->hasAnyRole(['Super Admin', 'Guru']) : false;
+        $canClassAttendNav = $user ? $user->hasAnyRole(['Super Admin', 'Guru', 'Guru BK']) : false;
+        $canManageSchoolClassAttendNav = $isSuperAdminNav || $isWaliKelasNav || ($user ? $user->hasRole('Guru BK') : false);
         $canSeePermissionsNav = $isSuperAdminNav || ($canTeachNav && $isWaliKelasNav);
         $canSeeBkNav = $user ? $user->hasAnyRole(['Super Admin', 'Guru BK', 'Kepala Sekolah']) : false;
 
@@ -35,9 +41,9 @@
                 'active' => request()->routeIs('admin.attendances.*'),
             ];
         }
-        if ($canTeachNav) {
+        if ($canClassAttendNav) {
             $absensiItems[] = [
-                'label' => 'Jadwal Mengajar',
+                'label' => $canManageSchoolClassAttendNav ? 'Absensi Mapel' : 'Jadwal Mengajar',
                 'icon' => 'clipboard-check',
                 'route' => route('teacher.attendances.index'),
                 'active' => request()->routeIs('teacher.attendances.*'),

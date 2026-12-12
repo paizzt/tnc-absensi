@@ -52,6 +52,7 @@ class DashboardController extends Controller
             : ($user->school ? $user->school->name : 'Sekolah belum ditugaskan');
 
         $isWaliKelas = false;
+        $canManageSchoolSchedules = $isSuperAdmin || $user->hasRole('Guru BK');
         $statsError = null;
         $schoolCount = 0;
         $totalStudents = 0;
@@ -74,8 +75,11 @@ class DashboardController extends Controller
         try {
             GateAttendance::closeUnclosedPreviousDays($scopeSchoolId);
 
-            $homeroomClassroomIds = Classroom::where('teacher_id', $user->id)->pluck('id');
+            $homeroomClassroomIds = Classroom::where('teacher_id', $user->id)
+                ->when($scopeSchoolId, fn ($q) => $q->where('school_id', $scopeSchoolId))
+                ->pluck('id');
             $isWaliKelas = $homeroomClassroomIds->isNotEmpty();
+            $canManageSchoolSchedules = $isSuperAdmin || $isWaliKelas || $user->hasRole('Guru BK');
 
             if ($isSuperAdmin) {
                 $schoolCount = School::count();
@@ -147,12 +151,20 @@ class DashboardController extends Controller
                 $recentScans = $recentScansQuery->get();
             }
 
-            if ($user->hasAnyRole(['Super Admin', 'Guru'])) {
+            if ($user->hasAnyRole(['Super Admin', 'Guru', 'Guru BK'])) {
                 $scheduleQuery = Schedule::with(['classroom', 'subject', 'teacher'])
                     ->where('day_of_week', $todayDayName)
                     ->orderBy('start_time');
 
-                if (!$isSuperAdmin) {
+                if ($isSuperAdmin) {
+                    // Super Admin dapat melihat seluruh jadwal lintas sekolah
+                } elseif ($canManageSchoolSchedules) {
+                    if ($scopeSchoolId) {
+                        $scheduleQuery->where('school_id', $scopeSchoolId);
+                    } else {
+                        $scheduleQuery->whereRaw('1 = 0');
+                    }
+                } else {
                     $scheduleQuery->where('teacher_id', $user->id);
                 }
 
@@ -178,6 +190,7 @@ class DashboardController extends Controller
             'scopeLabel',
             'isSuperAdmin',
             'isWaliKelas',
+            'canManageSchoolSchedules',
             'schoolCount',
             'totalStudents',
             'gateSummary',

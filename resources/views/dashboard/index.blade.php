@@ -718,6 +718,7 @@
     $roleLabel = $user->roles->pluck('name')->first() ?? 'Pengguna';
     $canScanGate = $user->hasAnyRole(['Super Admin', 'Admin Sekolah', 'Petugas Piket', 'Kepala Sekolah', 'Guru BK']);
     $canTeach = $user->hasAnyRole(['Super Admin', 'Guru']);
+    $canClassAttend = $user->hasAnyRole(['Super Admin', 'Guru', 'Guru BK']);
     $canValidatePermissions = $isSuperAdmin || ($user->hasRole('Guru') && $isWaliKelas);
     $canManageExits = $isSuperAdmin || ($user->hasRole('Guru') && $isWaliKelas);
     $canOpenBk = $user->hasAnyRole(['Super Admin', 'Guru BK', 'Kepala Sekolah']);
@@ -989,12 +990,16 @@
     <!-- Band 2: Today's Activity & Classes + Compact Role Shortcuts -->
     <section class="workspace-grid" aria-label="Aktivitas harian dan pintasan menu">
         <div class="activity-stack">
-            @if($canTeach)
+            @if($canClassAttend)
                 <div class="dash-panel">
                     <div class="panel-head">
                         <div>
-                            <h2 class="panel-title">Jadwal Mengajar Hari Ini ({{ $todayDayName }})</h2>
-                            <p class="panel-sub">Daftar sesi kelas yang dijadwalkan untuk hari ini</p>
+                            <h2 class="panel-title">
+                                {{ $canManageSchoolSchedules ? 'Jadwal Mata Pelajaran Hari Ini' : 'Jadwal Mengajar Hari Ini' }} ({{ $todayDayName }})
+                            </h2>
+                            <p class="panel-sub">
+                                {{ $canManageSchoolSchedules ? 'Seluruh sesi mata pelajaran di sekolah Anda untuk hari ini' : 'Daftar sesi kelas yang dijadwalkan untuk hari ini' }}
+                            </p>
                         </div>
                         <a href="{{ route('teacher.attendances.index') }}" class="panel-link">
                             <span>Semua jadwal</span>
@@ -1005,12 +1010,16 @@
                     @if($todaySchedules->isEmpty())
                         <div class="empty-state">
                             <div>
-                                <p class="empty-state-title">Tidak ada jadwal mengajar pada hari {{ $todayDayName }}</p>
+                                <p class="empty-state-title">
+                                    {{ $canManageSchoolSchedules ? 'Tidak ada jadwal pelajaran pada hari ' . $todayDayName : 'Tidak ada jadwal mengajar pada hari ' . $todayDayName }}
+                                </p>
                                 <p class="empty-state-desc">
-                                    Jadwal yang terdaftar pada hari aktif akan otomatis tampil di sini untuk pengisian absensi kelas.
+                                    Jadwal yang terdaftar pada hari aktif akan otomatis tampil di sini untuk pengisian absensi mata pelajaran.
                                 </p>
                             </div>
-                            <a href="{{ route('teacher.attendances.index') }}" class="btn-inline-action">Cek Jadwal Mengajar</a>
+                            <a href="{{ route('teacher.attendances.index') }}" class="btn-inline-action">
+                                {{ $canManageSchoolSchedules ? 'Buka Absensi Mapel' : 'Cek Jadwal Mengajar' }}
+                            </a>
                         </div>
                     @else
                         <div class="schedule-list">
@@ -1027,7 +1036,7 @@
                                             <div class="schedule-title">{{ $schedule->subject->name ?? 'Mata Pelajaran' }}</div>
                                             <div class="schedule-meta">
                                                 Kelas {{ $schedule->classroom->name ?? '-' }}
-                                                @if($isSuperAdmin && $schedule->teacher)
+                                                @if($canManageSchoolSchedules && $schedule->teacher)
                                                     / {{ $schedule->teacher->name }}
                                                 @endif
                                             </div>
@@ -1145,6 +1154,17 @@
             </div>
 
             <div class="shortcut-list">
+                @if($canClassAttend)
+                    <a href="{{ route('teacher.attendances.index') }}" class="shortcut-item">
+                        <span class="shortcut-icon"><x-icon name="clipboard-check" :size="20" /></span>
+                        <span class="shortcut-body">
+                            <span class="shortcut-title d-block">{{ $canManageSchoolSchedules ? 'Absensi Mata Pelajaran' : 'Jadwal Mengajar' }}</span>
+                            <span class="shortcut-desc d-block">{{ $canManageSchoolSchedules ? 'Input kehadiran siswa per mapel di sekolah Anda' : 'Isi kehadiran siswa untuk jadwal hari ini' }}</span>
+                        </span>
+                        <x-icon name="chevron-right" :size="16" class="shortcut-chevron" />
+                    </a>
+                @endif
+
                 @if($canScanGate)
                     <a href="{{ route('admin.students.index') }}" class="shortcut-item">
                         <span class="shortcut-icon"><x-icon name="id-card" :size="20" /></span>
