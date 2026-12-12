@@ -1,4 +1,18 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Blokir akses langsung ke file .env
+    RewriteRule ^\.env - [F,L]
+
+    # Izinkan verifikasi AutoSSL / Let's Encrypt (.well-known)
+    RewriteCond %{REQUEST_URI} ^/\.well-known/
+    RewriteRule ^ - [L]
+
+    # Paksa redirect HTTP ke HTTPS
+    RewriteCond %{HTTPS} !=on
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Arahkan semua request ke folder public/ Laravel
+    RewriteCond %{REQUEST_URI} !^/public/
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>

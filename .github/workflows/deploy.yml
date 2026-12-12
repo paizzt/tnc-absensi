@@ -47,6 +47,9 @@ jobs:
           **/.git*
           **/.git*/**
           **/node_modules/**
+          .well-known/**
+          cgi-bin/**
+          .htaccess.bak
           .env
           .env.example
           readme.md
