@@ -53,10 +53,10 @@
             --surface-card: #FFFFFF;
             --border-subtle: #E2E8F0;
             --border-control: #64748B;
-            --sidebar-width: 256px;
-            --sidebar-collapsed-width: 76px;
+            --sidebar-width: 248px;
+            --sidebar-collapsed-width: 72px;
             --topbar-height: 64px;
-            --radius-sm: 6px;
+            --radius-sm: 8px;
             --radius-md: 10px;
             --radius-lg: 14px;
         }
@@ -225,37 +225,26 @@
             flex: 1;
             overflow-y: auto;
             overflow-x: hidden;
-            padding: 0.75rem 0.65rem 1rem;
+            padding: 0.75rem 0.75rem 1rem;
         }
 
         .sidebar-scroll::-webkit-scrollbar {
-            width: 5px;
+            width: 4px;
         }
 
         .sidebar-scroll::-webkit-scrollbar-thumb {
-            background-color: #CBD5E1;
+            background-color: transparent;
             border-radius: 999px;
         }
 
-        .nav-group {
-            margin-bottom: 1rem;
+        .sidebar-scroll:hover::-webkit-scrollbar-thumb {
+            background-color: #CBD5E1;
         }
 
-        .nav-group:last-child {
-            margin-bottom: 0;
-        }
-
-        .nav-group-label {
-            font-size: 0.7rem;
-            font-weight: 700;
-            color: var(--ink-600);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            padding: 0.35rem 0.75rem;
-            margin: 0 0 0.25rem;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+        .nav-group + .nav-group {
+            margin-top: 0.55rem;
+            padding-top: 0.55rem;
+            border-top: 1px solid #EEF2F6;
         }
 
         .sidebar-nav {
@@ -264,7 +253,7 @@
             padding: 0;
             display: flex;
             flex-direction: column;
-            gap: 2px;
+            gap: 3px;
         }
 
         .sidebar-link {
@@ -273,7 +262,7 @@
             align-items: center;
             gap: 0.75rem;
             min-height: 44px;
-            padding: 0.55rem 0.75rem;
+            padding: 0.5rem 0.85rem;
             border-radius: var(--radius-sm);
             color: var(--ink-700);
             text-decoration: none;
@@ -283,8 +272,8 @@
         }
 
         .sidebar-link i {
-            font-size: 1.05rem;
-            width: 20px;
+            font-size: 1.1rem;
+            width: 22px;
             text-align: center;
             flex-shrink: 0;
             color: var(--ink-600);
@@ -292,7 +281,7 @@
         }
 
         .sidebar-link:hover {
-            background-color: var(--surface-page);
+            background-color: #F1F5F9;
             color: var(--ink-900);
         }
 
@@ -307,7 +296,7 @@
         .sidebar-link.active {
             background-color: var(--primary-soft);
             color: var(--primary-hover);
-            font-weight: 700;
+            font-weight: 600;
         }
 
         .sidebar-link.active i {
@@ -318,8 +307,8 @@
             content: "";
             position: absolute;
             left: 0;
-            top: 8px;
-            bottom: 8px;
+            top: 9px;
+            bottom: 9px;
             width: 3px;
             border-radius: 0 3px 3px 0;
             background-color: var(--primary);
@@ -333,9 +322,9 @@
 
         /* Sidebar Profile Footer */
         .sidebar-profile {
-            padding: 0.85rem 1rem;
+            padding: 0.8rem 0.9rem;
             border-top: 1px solid var(--border-subtle);
-            background-color: var(--surface-card);
+            background-color: #F8FAFC;
             flex-shrink: 0;
         }
 
@@ -397,27 +386,18 @@
             }
 
             #sidebar.collapsed .sidebar-brand-text,
-            #sidebar.collapsed .nav-group-label,
             #sidebar.collapsed .nav-text,
             #sidebar.collapsed .profile-meta {
                 display: none;
             }
 
-            #sidebar.collapsed .nav-group {
-                padding-bottom: 0.5rem;
-                margin-bottom: 0.5rem;
-                border-bottom: 1px solid var(--border-subtle);
-            }
-
-            #sidebar.collapsed .nav-group:last-child {
-                border-bottom: 0;
-                margin-bottom: 0;
-                padding-bottom: 0;
+            #sidebar.collapsed .sidebar-scroll {
+                padding: 0.75rem 0.5rem 1rem;
             }
 
             #sidebar.collapsed .sidebar-link {
                 justify-content: center;
-                padding: 0.55rem 0;
+                padding: 0.5rem 0;
             }
 
             #sidebar.collapsed .sidebar-profile {
@@ -667,7 +647,6 @@
 
         <div class="sidebar-scroll">
             <div class="nav-group">
-                <div class="nav-group-label">Utama</div>
                 <ul class="sidebar-nav">
                     <li>
                         <a href="{{ route('dashboard') }}"
@@ -684,7 +663,6 @@
 
             @if($canSeeDailyOps)
                 <div class="nav-group">
-                    <div class="nav-group-label">Operasional Harian</div>
                     <ul class="sidebar-nav">
                         @if($canSeeSchoolOps)
                             <li>
@@ -753,7 +731,6 @@
 
             @if($canSeeReports)
                 <div class="nav-group">
-                    <div class="nav-group-label">Laporan</div>
                     <ul class="sidebar-nav">
                         <li>
                             <a href="{{ route('admin.analytics.index') }}"
@@ -781,7 +758,6 @@
 
             @if($canSeeAdminMaster || $canSeeSchoolOps)
                 <div class="nav-group">
-                    <div class="nav-group-label">Data &amp; Pengaturan</div>
                     <ul class="sidebar-nav">
                         @if($canSeeAdminMaster)
                             <li>
