@@ -7,20 +7,165 @@
     <title>@yield('title') | Arjuna One Absensi</title>
 
     @php
-        $siteFavicon = (Auth::check() && Auth::user()->school && Auth::user()->school->logo)
-            ? asset('storage/' . Auth::user()->school->logo)
+        $user = Auth::user();
+        $siteFavicon = ($user && $user->school && $user->school->logo)
+            ? asset('storage/' . $user->school->logo)
             : asset('images/logo-arjuna-one.png');
-        $brandName = (Auth::check() && Auth::user()->school)
-            ? Auth::user()->school->name
+        $brandName = ($user && $user->school)
+            ? $user->school->name
             : 'Arjuna One';
-        $userRoleName = Auth::user()->roles->pluck('name')->first() ?? 'Pengguna';
+        $userRoleName = $user ? ($user->roles->pluck('name')->first() ?? 'Pengguna') : 'Pengguna';
+        $isSuperAdminNav = $user ? $user->hasRole('Super Admin') : false;
         $isWaliKelasNav = isset($isWaliKelas)
             ? $isWaliKelas
-            : \App\Models\Classroom::where('teacher_id', Auth::id())->exists();
-        $canSeeAdminMaster = Auth::user()->hasAnyRole(['Super Admin', 'Admin Sekolah', 'Kepala Sekolah', 'Guru BK']);
-        $canSeeSchoolOps = Auth::user()->hasAnyRole(['Super Admin', 'Admin Sekolah', 'Petugas Piket', 'Kepala Sekolah', 'Guru BK']);
-        $canSeeReports = Auth::user()->hasAnyRole(['Super Admin', 'Admin Sekolah', 'Petugas Piket', 'Kepala Sekolah', 'Guru BK', 'Guru']);
-        $canSeeDailyOps = Auth::user()->hasAnyRole(['Super Admin', 'Admin Sekolah', 'Petugas Piket', 'Kepala Sekolah', 'Guru BK', 'Guru']);
+            : ($user ? \App\Models\Classroom::where('teacher_id', $user->id)->exists() : false);
+        $canSeeAdminMaster = $user ? $user->hasAnyRole(['Super Admin', 'Admin Sekolah', 'Kepala Sekolah', 'Guru BK']) : false;
+        $canSeeSchoolOps = $user ? $user->hasAnyRole(['Super Admin', 'Admin Sekolah', 'Petugas Piket', 'Kepala Sekolah', 'Guru BK']) : false;
+        $canSeeReports = $user ? $user->hasAnyRole(['Super Admin', 'Admin Sekolah', 'Petugas Piket', 'Kepala Sekolah', 'Guru BK', 'Guru']) : false;
+        $canTeachNav = $user ? $user->hasAnyRole(['Super Admin', 'Guru']) : false;
+        $canSeePermissionsNav = $isSuperAdminNav || ($canTeachNav && $isWaliKelasNav);
+        $canSeeBkNav = $user ? $user->hasAnyRole(['Super Admin', 'Guru BK', 'Kepala Sekolah']) : false;
+
+        $absensiItems = [];
+        if ($canSeeSchoolOps) {
+            $absensiItems[] = [
+                'label' => 'Scan Gerbang',
+                'route' => route('admin.attendances.gate'),
+                'active' => request()->routeIs('admin.attendances.*'),
+            ];
+        }
+        if ($canTeachNav) {
+            $absensiItems[] = [
+                'label' => 'Jadwal Mengajar',
+                'route' => route('teacher.attendances.index'),
+                'active' => request()->routeIs('teacher.attendances.*'),
+            ];
+        }
+
+        $pengajuanItems = [];
+        if ($canSeePermissionsNav) {
+            $pengajuanItems[] = [
+                'label' => 'Validasi Izin Siswa',
+                'route' => route('teacher.permissions.index'),
+                'active' => request()->routeIs('teacher.permissions.*'),
+            ];
+            $pengajuanItems[] = [
+                'label' => 'Izin Keluar',
+                'route' => route('teacher.exits.index'),
+                'active' => request()->routeIs('teacher.exits.*'),
+            ];
+        }
+        if ($canSeeBkNav) {
+            $pengajuanItems[] = [
+                'label' => 'Evaluasi & Surat SP',
+                'route' => route('bk.dashboard'),
+                'active' => request()->routeIs('bk.*'),
+            ];
+        }
+
+        $laporanItems = [];
+        if ($canSeeReports) {
+            $laporanItems[] = [
+                'label' => 'Analitik Data',
+                'route' => route('admin.analytics.index'),
+                'active' => request()->routeIs('admin.analytics.*'),
+            ];
+            $laporanItems[] = [
+                'label' => 'Export Laporan',
+                'route' => route('admin.reports.index'),
+                'active' => request()->routeIs('admin.reports.*'),
+            ];
+        }
+
+        $akademikItems = [];
+        if ($canSeeSchoolOps) {
+            $akademikItems[] = [
+                'label' => 'Data Siswa',
+                'route' => route('admin.students.index'),
+                'active' => request()->routeIs('admin.students.*'),
+            ];
+            $akademikItems[] = [
+                'label' => 'Jadwal Pelajaran',
+                'route' => route('admin.schedules.index'),
+                'active' => request()->routeIs('admin.schedules.*'),
+            ];
+            $akademikItems[] = [
+                'label' => 'Master Kelas',
+                'route' => route('admin.classrooms.index'),
+                'active' => request()->routeIs('admin.classrooms.*'),
+            ];
+            $akademikItems[] = [
+                'label' => 'Master Mapel',
+                'route' => route('admin.subjects.index'),
+                'active' => request()->routeIs('admin.subjects.*'),
+            ];
+        }
+
+        $manajemenItems = [];
+        if ($canSeeAdminMaster) {
+            $manajemenItems[] = [
+                'label' => 'Profil Sekolah',
+                'route' => route('schools.index'),
+                'active' => request()->routeIs('schools.*'),
+            ];
+            $manajemenItems[] = [
+                'label' => 'Data Pengguna',
+                'route' => route('users.index'),
+                'active' => request()->routeIs('users.*'),
+            ];
+        }
+        if ($isSuperAdminNav) {
+            $manajemenItems[] = [
+                'label' => 'Manajemen Iklan',
+                'route' => route('banners.index'),
+                'active' => request()->routeIs('banners.*'),
+            ];
+        }
+        if ($canSeeSchoolOps) {
+            $manajemenItems[] = [
+                'label' => 'Pengaturan Sekolah',
+                'route' => route('admin.settings.index'),
+                'active' => request()->routeIs('admin.settings.*'),
+            ];
+        }
+
+        $sidebarGroups = array_values(array_filter([
+            [
+                'id' => 'absensi',
+                'label' => 'Absensi',
+                'icon' => 'camera',
+                'items' => $absensiItems,
+                'active' => collect($absensiItems)->contains('active', true),
+            ],
+            [
+                'id' => 'pengajuan',
+                'label' => 'Pengajuan',
+                'icon' => 'document',
+                'items' => $pengajuanItems,
+                'active' => collect($pengajuanItems)->contains('active', true),
+            ],
+            [
+                'id' => 'laporan',
+                'label' => 'Laporan',
+                'icon' => 'chart',
+                'items' => $laporanItems,
+                'active' => collect($laporanItems)->contains('active', true),
+            ],
+            [
+                'id' => 'akademik',
+                'label' => 'Akademik',
+                'icon' => 'institution',
+                'items' => $akademikItems,
+                'active' => collect($akademikItems)->contains('active', true),
+            ],
+            [
+                'id' => 'manajemen',
+                'label' => 'Manajemen',
+                'icon' => 'database',
+                'items' => $manajemenItems,
+                'active' => collect($manajemenItems)->contains('active', true),
+            ],
+        ], fn ($group) => count($group['items']) > 0));
     @endphp
 
     <!-- Favicon -->
@@ -53,8 +198,8 @@
             --surface-card: #FFFFFF;
             --border-subtle: #E2E8F0;
             --border-control: #64748B;
-            --sidebar-width: 248px;
-            --sidebar-collapsed-width: 72px;
+            --sidebar-width: 268px;
+            --sidebar-collapsed-width: 80px;
             --topbar-height: 64px;
             --radius-sm: 8px;
             --radius-md: 10px;
@@ -156,7 +301,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 0.75rem;
-            padding: 0 1rem;
+            padding: 0 1.25rem;
             border-bottom: 1px solid var(--border-subtle);
             flex-shrink: 0;
         }
@@ -164,7 +309,7 @@
         .sidebar-brand-link {
             display: flex;
             align-items: center;
-            gap: 0.7rem;
+            gap: 0.75rem;
             min-width: 0;
             text-decoration: none;
             color: var(--ink-900);
@@ -225,26 +370,16 @@
             flex: 1;
             overflow-y: auto;
             overflow-x: hidden;
-            padding: 0.75rem 0.75rem 1rem;
+            padding: 1rem 0.9rem 1.25rem;
         }
 
         .sidebar-scroll::-webkit-scrollbar {
-            width: 4px;
+            width: 5px;
         }
 
         .sidebar-scroll::-webkit-scrollbar-thumb {
-            background-color: transparent;
-            border-radius: 999px;
-        }
-
-        .sidebar-scroll:hover::-webkit-scrollbar-thumb {
             background-color: #CBD5E1;
-        }
-
-        .nav-group + .nav-group {
-            margin-top: 0.55rem;
-            padding-top: 0.55rem;
-            border-top: 1px solid #EEF2F6;
+            border-radius: 999px;
         }
 
         .sidebar-nav {
@@ -253,65 +388,97 @@
             padding: 0;
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 0.35rem;
         }
 
-        .sidebar-link {
-            position: relative;
+        .sidebar-item {
             display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            min-height: 44px;
-            padding: 0.5rem 0.85rem;
-            border-radius: var(--radius-sm);
+            flex-direction: column;
+        }
+
+        .sidebar-link,
+        .sidebar-group-btn {
+            width: 100%;
+            min-height: 50px;
+            padding: 0.7rem 1rem;
+            border: 0;
+            border-radius: var(--radius-lg);
+            background-color: transparent;
             color: var(--ink-700);
             text-decoration: none;
-            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            font-family: inherit;
+            font-size: 0.9375rem;
             font-weight: 500;
+            text-align: left;
             transition: background-color 0.15s ease, color 0.15s ease;
         }
 
-        .sidebar-link i {
-            font-size: 1.1rem;
+        .sidebar-item-lead {
+            display: flex;
+            align-items: center;
+            gap: 0.95rem;
+            min-width: 0;
+        }
+
+        .nav-svg-icon {
             width: 22px;
-            text-align: center;
+            height: 22px;
             flex-shrink: 0;
             color: var(--ink-600);
             transition: color 0.15s ease;
         }
 
-        .sidebar-link:hover {
+        .nav-chevron {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+            color: #64748B;
+            transition: transform 0.2s ease, color 0.15s ease;
+        }
+
+        .sidebar-group-btn[aria-expanded="true"] .nav-chevron {
+            transform: rotate(180deg);
+        }
+
+        .sidebar-link:hover,
+        .sidebar-group-btn:hover {
             background-color: #F1F5F9;
             color: var(--ink-900);
         }
 
-        .sidebar-link:hover i {
+        .sidebar-link:hover .nav-svg-icon,
+        .sidebar-group-btn:hover .nav-svg-icon,
+        .sidebar-group-btn:hover .nav-chevron {
             color: var(--ink-900);
         }
 
-        .sidebar-link:active {
+        .sidebar-link:active,
+        .sidebar-group-btn:active {
             background-color: #E2E8F0;
         }
 
-        .sidebar-link.active {
-            background-color: var(--primary-soft);
-            color: var(--primary-hover);
-            font-weight: 600;
-        }
-
-        .sidebar-link.active i {
-            color: var(--primary-hover);
-        }
-
-        .sidebar-link.active::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 9px;
-            bottom: 9px;
-            width: 3px;
-            border-radius: 0 3px 3px 0;
+        /* Solid Royal Blue Active State (Matches Reference) */
+        .sidebar-link.active,
+        .sidebar-group-btn.active {
             background-color: var(--primary);
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+
+        .sidebar-link.active:hover,
+        .sidebar-group-btn.active:hover {
+            background-color: var(--primary-hover);
+            color: #FFFFFF;
+        }
+
+        .sidebar-link.active .nav-svg-icon,
+        .sidebar-group-btn.active .nav-svg-icon,
+        .sidebar-group-btn.active .nav-chevron {
+            color: #FFFFFF;
         }
 
         .nav-text {
@@ -320,9 +487,52 @@
             text-overflow: ellipsis;
         }
 
+        /* Collapsible Submenu */
+        .sidebar-submenu {
+            list-style: none;
+            margin: 0.25rem 0 0.35rem 1.65rem;
+            padding: 0.15rem 0 0.15rem 0.9rem;
+            border-left: 1.5px solid #E2E8F0;
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .sidebar-submenu.open {
+            display: flex;
+        }
+
+        .sidebar-sublink {
+            display: flex;
+            align-items: center;
+            min-height: 44px;
+            padding: 0.45rem 0.85rem;
+            border-radius: var(--radius-md);
+            color: var(--ink-600);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .sidebar-sublink:hover {
+            background-color: #F1F5F9;
+            color: var(--ink-900);
+        }
+
+        .sidebar-sublink:active {
+            background-color: #E2E8F0;
+        }
+
+        .sidebar-sublink.active {
+            background-color: var(--primary-soft);
+            color: var(--primary-hover);
+            font-weight: 700;
+        }
+
         /* Sidebar Profile Footer */
         .sidebar-profile {
-            padding: 0.8rem 0.9rem;
+            padding: 0.85rem 1rem;
             border-top: 1px solid var(--border-subtle);
             background-color: #F8FAFC;
             flex-shrink: 0;
@@ -338,7 +548,7 @@
         .profile-avatar {
             width: 38px;
             height: 38px;
-            border-radius: var(--radius-sm);
+            border-radius: var(--radius-md);
             background-color: var(--primary-soft);
             color: var(--primary-hover);
             border: 1px solid #BFDBFE;
@@ -387,17 +597,25 @@
 
             #sidebar.collapsed .sidebar-brand-text,
             #sidebar.collapsed .nav-text,
+            #sidebar.collapsed .nav-chevron,
+            #sidebar.collapsed .sidebar-submenu,
             #sidebar.collapsed .profile-meta {
-                display: none;
+                display: none !important;
             }
 
             #sidebar.collapsed .sidebar-scroll {
-                padding: 0.75rem 0.5rem 1rem;
+                padding: 0.9rem 0.65rem 1rem;
             }
 
-            #sidebar.collapsed .sidebar-link {
+            #sidebar.collapsed .sidebar-link,
+            #sidebar.collapsed .sidebar-group-btn {
                 justify-content: center;
-                padding: 0.5rem 0;
+                padding: 0.7rem 0;
+            }
+
+            #sidebar.collapsed .sidebar-item-lead {
+                justify-content: center;
+                gap: 0;
             }
 
             #sidebar.collapsed .sidebar-profile {
@@ -565,7 +783,7 @@
         ========================================= */
         @media (max-width: 991.98px) {
             #sidebar {
-                width: min(290px, 86vw);
+                width: min(296px, 86vw);
                 transform: translateX(-100%);
                 box-shadow: none;
             }
@@ -612,6 +830,9 @@
             #sidebar,
             #content-wrapper,
             .sidebar-link,
+            .sidebar-group-btn,
+            .sidebar-sublink,
+            .nav-chevron,
             #sidebarToggle,
             .btn-logout {
                 transition: none !important;
@@ -629,8 +850,8 @@
     <nav id="sidebar" aria-label="Navigasi utama">
         <div class="sidebar-brand">
             @php
-                $schoolLogo = Auth::user()->school && Auth::user()->school->logo
-                    ? asset('storage/' . Auth::user()->school->logo)
+                $schoolLogo = $user && $user->school && $user->school->logo
+                    ? asset('storage/' . $user->school->logo)
                     : asset('images/logo-arjuna-one.png');
             @endphp
             <a href="{{ route('dashboard') }}" class="sidebar-brand-link" title="{{ $brandName }}">
@@ -646,219 +867,151 @@
         </div>
 
         <div class="sidebar-scroll">
-            <div class="nav-group">
-                <ul class="sidebar-nav">
-                    <li>
-                        <a href="{{ route('dashboard') }}"
-                           class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
-                           @if(request()->routeIs('dashboard')) aria-current="page" @endif
-                           aria-label="Dashboard"
-                           title="Dashboard">
-                            <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+            <ul class="sidebar-nav">
+                <!-- Dashboard -->
+                <li class="sidebar-item">
+                    <a href="{{ route('dashboard') }}"
+                       class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
+                       @if(request()->routeIs('dashboard')) aria-current="page" @endif
+                       aria-label="Dashboard"
+                       title="Dashboard">
+                        <span class="sidebar-item-lead">
+                            <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3.5" y="3.5" width="7" height="7" rx="1.75"/>
+                                <rect x="13.5" y="3.5" width="7" height="7" rx="1.75"/>
+                                <rect x="3.5" y="13.5" width="7" height="7" rx="1.75"/>
+                                <rect x="13.5" y="13.5" width="7" height="7" rx="1.75"/>
+                            </svg>
                             <span class="nav-text">Dashboard</span>
-                        </a>
+                        </span>
+                    </a>
+                </li>
+
+                @foreach($sidebarGroups as $group)
+                    <li class="sidebar-item">
+                        @if(count($group['items']) === 1)
+                            @php $singleItem = $group['items'][0]; @endphp
+                            <a href="{{ $singleItem['route'] }}"
+                               class="sidebar-link {{ $singleItem['active'] ? 'active' : '' }}"
+                               @if($singleItem['active']) aria-current="page" @endif
+                               aria-label="{{ $singleItem['label'] }}"
+                               title="{{ $singleItem['label'] }}">
+                                <span class="sidebar-item-lead">
+                                    @if($group['icon'] === 'camera')
+                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3a1.5 1.5 0 0 0 1.25-.67l.65-.98A1.5 1.5 0 0 1 10.95 3.7h2.1a1.5 1.5 0 0 1 1.25.65l.65.98a1.5 1.5 0 0 0 1.25.67h1.3A2.5 2.5 0 0 1 20 8.5v8.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17V8.5Z"/>
+                                            <circle cx="12" cy="12.5" r="3.25"/>
+                                        </svg>
+                                    @elseif($group['icon'] === 'document')
+                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5L14 3.5Z"/>
+                                            <path d="M14 3.5V8.5h5"/>
+                                            <path d="M9 12.5h6"/>
+                                            <path d="M9 16h4"/>
+                                        </svg>
+                                    @elseif($group['icon'] === 'chart')
+                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect x="4" y="4" width="16" height="16" rx="2.5"/>
+                                            <path d="M8.5 15.5v-3.5"/>
+                                            <path d="M12 15.5v-7"/>
+                                            <path d="M15.5 15.5v-5"/>
+                                        </svg>
+                                    @elseif($group['icon'] === 'institution')
+                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M3.5 9.5 12 4l8.5 5.5H3.5Z"/>
+                                            <path d="M6 10v7.5"/>
+                                            <path d="M10 10v7.5"/>
+                                            <path d="M14 10v7.5"/>
+                                            <path d="M18 10v7.5"/>
+                                            <path d="M3.5 19.5h17"/>
+                                        </svg>
+                                    @else
+                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <ellipse cx="12" cy="6" rx="7.5" ry="2.75"/>
+                                            <path d="M4.5 6v6c0 1.52 3.36 2.75 7.5 2.75s7.5-1.23 7.5-2.75V6"/>
+                                            <path d="M4.5 12v6c0 1.52 3.36 2.75 7.5 2.75s7.5-1.23 7.5-2.75v-6"/>
+                                        </svg>
+                                    @endif
+                                    <span class="nav-text">{{ $singleItem['label'] }}</span>
+                                </span>
+                            </a>
+                        @else
+                            <button
+                                type="button"
+                                class="sidebar-group-btn {{ $group['active'] ? 'active' : '' }}"
+                                data-submenu-toggle="submenu-{{ $group['id'] }}"
+                                aria-controls="submenu-{{ $group['id'] }}"
+                                aria-expanded="{{ $group['active'] ? 'true' : 'false' }}"
+                                aria-label="Menu {{ $group['label'] }}"
+                                title="{{ $group['label'] }}"
+                            >
+                                <span class="sidebar-item-lead">
+                                    @if($group['icon'] === 'camera')
+                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3a1.5 1.5 0 0 0 1.25-.67l.65-.98A1.5 1.5 0 0 1 10.95 3.7h2.1a1.5 1.5 0 0 1 1.25.65l.65.98a1.5 1.5 0 0 0 1.25.67h1.3A2.5 2.5 0 0 1 20 8.5v8.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17V8.5Z"/>
+                                            <circle cx="12" cy="12.5" r="3.25"/>
+                                        </svg>
+                                    @elseif($group['icon'] === 'document')
+                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5L14 3.5Z"/>
+                                            <path d="M14 3.5V8.5h5"/>
+                                            <path d="M9 12.5h6"/>
+                                            <path d="M9 16h4"/>
+                                        </svg>
+                                    @elseif($group['icon'] === 'chart')
+                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect x="4" y="4" width="16" height="16" rx="2.5"/>
+                                            <path d="M8.5 15.5v-3.5"/>
+                                            <path d="M12 15.5v-7"/>
+                                            <path d="M15.5 15.5v-5"/>
+                                        </svg>
+                                    @elseif($group['icon'] === 'institution')
+                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M3.5 9.5 12 4l8.5 5.5H3.5Z"/>
+                                            <path d="M6 10v7.5"/>
+                                            <path d="M10 10v7.5"/>
+                                            <path d="M14 10v7.5"/>
+                                            <path d="M18 10v7.5"/>
+                                            <path d="M3.5 19.5h17"/>
+                                        </svg>
+                                    @else
+                                        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <ellipse cx="12" cy="6" rx="7.5" ry="2.75"/>
+                                            <path d="M4.5 6v6c0 1.52 3.36 2.75 7.5 2.75s7.5-1.23 7.5-2.75V6"/>
+                                            <path d="M4.5 12v6c0 1.52 3.36 2.75 7.5 2.75s7.5-1.23 7.5-2.75v-6"/>
+                                        </svg>
+                                    @endif
+                                    <span class="nav-text">{{ $group['label'] }}</span>
+                                </span>
+                                <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m6 9 6 6 6-6"/>
+                                </svg>
+                            </button>
+
+                            <ul class="sidebar-submenu {{ $group['active'] ? 'open' : '' }}" id="submenu-{{ $group['id'] }}">
+                                @foreach($group['items'] as $item)
+                                    <li>
+                                        <a href="{{ $item['route'] }}"
+                                           class="sidebar-sublink {{ $item['active'] ? 'active' : '' }}"
+                                           @if($item['active']) aria-current="page" @endif>
+                                            {{ $item['label'] }}
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
                     </li>
-                </ul>
-            </div>
-
-            @if($canSeeDailyOps)
-                <div class="nav-group">
-                    <ul class="sidebar-nav">
-                        @if($canSeeSchoolOps)
-                            <li>
-                                <a href="{{ route('admin.attendances.gate') }}"
-                                   class="sidebar-link {{ request()->routeIs('admin.attendances.*') ? 'active' : '' }}"
-                                   @if(request()->routeIs('admin.attendances.*')) aria-current="page" @endif
-                                   aria-label="Scan Gerbang"
-                                   title="Scan Gerbang">
-                                    <i class="bi bi-qr-code-scan" aria-hidden="true"></i>
-                                    <span class="nav-text">Scan Gerbang</span>
-                                </a>
-                            </li>
-                        @endif
-
-                        @hasanyrole('Super Admin|Guru')
-                            <li>
-                                <a href="{{ route('teacher.attendances.index') }}"
-                                   class="sidebar-link {{ request()->routeIs('teacher.attendances.*') ? 'active' : '' }}"
-                                   @if(request()->routeIs('teacher.attendances.*')) aria-current="page" @endif
-                                   aria-label="Jadwal Mengajar"
-                                   title="Jadwal Mengajar">
-                                    <i class="bi bi-clipboard-check" aria-hidden="true"></i>
-                                    <span class="nav-text">Jadwal Mengajar</span>
-                                </a>
-                            </li>
-
-                            @if(Auth::user()->hasRole('Super Admin') || $isWaliKelasNav)
-                                <li>
-                                    <a href="{{ route('teacher.permissions.index') }}"
-                                       class="sidebar-link {{ request()->routeIs('teacher.permissions.*') ? 'active' : '' }}"
-                                       @if(request()->routeIs('teacher.permissions.*')) aria-current="page" @endif
-                                       aria-label="Validasi Izin Siswa"
-                                       title="Validasi Izin Siswa">
-                                        <i class="bi bi-envelope-paper" aria-hidden="true"></i>
-                                        <span class="nav-text">Validasi Izin Siswa</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{{ route('teacher.exits.index') }}"
-                                       class="sidebar-link {{ request()->routeIs('teacher.exits.*') ? 'active' : '' }}"
-                                       @if(request()->routeIs('teacher.exits.*')) aria-current="page" @endif
-                                       aria-label="Izin Keluar"
-                                       title="Izin Keluar">
-                                        <i class="bi bi-door-open" aria-hidden="true"></i>
-                                        <span class="nav-text">Izin Keluar</span>
-                                    </a>
-                                </li>
-                            @endif
-                        @endhasanyrole
-
-                        @hasanyrole('Super Admin|Guru BK|Kepala Sekolah')
-                            <li>
-                                <a href="{{ route('bk.dashboard') }}"
-                                   class="sidebar-link {{ request()->routeIs('bk.*') ? 'active' : '' }}"
-                                   @if(request()->routeIs('bk.*')) aria-current="page" @endif
-                                   aria-label="Evaluasi dan Surat SP"
-                                   title="Evaluasi & Surat SP">
-                                    <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
-                                    <span class="nav-text">Evaluasi &amp; Surat SP</span>
-                                </a>
-                            </li>
-                        @endhasanyrole
-                    </ul>
-                </div>
-            @endif
-
-            @if($canSeeReports)
-                <div class="nav-group">
-                    <ul class="sidebar-nav">
-                        <li>
-                            <a href="{{ route('admin.analytics.index') }}"
-                               class="sidebar-link {{ request()->routeIs('admin.analytics.*') ? 'active' : '' }}"
-                               @if(request()->routeIs('admin.analytics.*')) aria-current="page" @endif
-                               aria-label="Analitik Data"
-                               title="Analitik Data">
-                                <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
-                                <span class="nav-text">Analitik Data</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('admin.reports.index') }}"
-                               class="sidebar-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}"
-                               @if(request()->routeIs('admin.reports.*')) aria-current="page" @endif
-                               aria-label="Export Laporan"
-                               title="Export Laporan">
-                                <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
-                                <span class="nav-text">Export Laporan</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            @endif
-
-            @if($canSeeAdminMaster || $canSeeSchoolOps)
-                <div class="nav-group">
-                    <ul class="sidebar-nav">
-                        @if($canSeeAdminMaster)
-                            <li>
-                                <a href="{{ route('schools.index') }}"
-                                   class="sidebar-link {{ request()->routeIs('schools.*') ? 'active' : '' }}"
-                                   @if(request()->routeIs('schools.*')) aria-current="page" @endif
-                                   aria-label="Profil Sekolah"
-                                   title="Profil Sekolah">
-                                    <i class="bi bi-buildings" aria-hidden="true"></i>
-                                    <span class="nav-text">Profil Sekolah</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ route('users.index') }}"
-                                   class="sidebar-link {{ request()->routeIs('users.*') ? 'active' : '' }}"
-                                   @if(request()->routeIs('users.*')) aria-current="page" @endif
-                                   aria-label="Data Pengguna"
-                                   title="Data Pengguna">
-                                    <i class="bi bi-people" aria-hidden="true"></i>
-                                    <span class="nav-text">Data Pengguna</span>
-                                </a>
-                            </li>
-                        @endif
-
-                        @role('Super Admin')
-                            <li>
-                                <a href="{{ route('banners.index') }}"
-                                   class="sidebar-link {{ request()->routeIs('banners.*') ? 'active' : '' }}"
-                                   @if(request()->routeIs('banners.*')) aria-current="page" @endif
-                                   aria-label="Manajemen Iklan"
-                                   title="Manajemen Iklan">
-                                    <i class="bi bi-image" aria-hidden="true"></i>
-                                    <span class="nav-text">Manajemen Iklan</span>
-                                </a>
-                            </li>
-                        @endrole
-
-                        @if($canSeeSchoolOps)
-                            <li>
-                                <a href="{{ route('admin.students.index') }}"
-                                   class="sidebar-link {{ request()->routeIs('admin.students.*') ? 'active' : '' }}"
-                                   @if(request()->routeIs('admin.students.*')) aria-current="page" @endif
-                                   aria-label="Data Siswa"
-                                   title="Data Siswa">
-                                    <i class="bi bi-person-vcard" aria-hidden="true"></i>
-                                    <span class="nav-text">Data Siswa</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ route('admin.schedules.index') }}"
-                                   class="sidebar-link {{ request()->routeIs('admin.schedules.*') ? 'active' : '' }}"
-                                   @if(request()->routeIs('admin.schedules.*')) aria-current="page" @endif
-                                   aria-label="Jadwal Pelajaran"
-                                   title="Jadwal Pelajaran">
-                                    <i class="bi bi-calendar-week" aria-hidden="true"></i>
-                                    <span class="nav-text">Jadwal Pelajaran</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ route('admin.classrooms.index') }}"
-                                   class="sidebar-link {{ request()->routeIs('admin.classrooms.*') ? 'active' : '' }}"
-                                   @if(request()->routeIs('admin.classrooms.*')) aria-current="page" @endif
-                                   aria-label="Master Kelas"
-                                   title="Master Kelas">
-                                    <i class="bi bi-door-closed" aria-hidden="true"></i>
-                                    <span class="nav-text">Master Kelas</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ route('admin.subjects.index') }}"
-                                   class="sidebar-link {{ request()->routeIs('admin.subjects.*') ? 'active' : '' }}"
-                                   @if(request()->routeIs('admin.subjects.*')) aria-current="page" @endif
-                                   aria-label="Master Mapel"
-                                   title="Master Mapel">
-                                    <i class="bi bi-book" aria-hidden="true"></i>
-                                    <span class="nav-text">Master Mapel</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ route('admin.settings.index') }}"
-                                   class="sidebar-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}"
-                                   @if(request()->routeIs('admin.settings.*')) aria-current="page" @endif
-                                   aria-label="Pengaturan Sekolah"
-                                   title="Pengaturan Sekolah">
-                                    <i class="bi bi-sliders" aria-hidden="true"></i>
-                                    <span class="nav-text">Pengaturan Sekolah</span>
-                                </a>
-                            </li>
-                        @endif
-                    </ul>
-                </div>
-            @endif
+                @endforeach
+            </ul>
         </div>
 
         <div class="sidebar-profile" id="sidebarProfile">
             <div class="sidebar-profile-inner">
                 <div class="profile-avatar" aria-hidden="true">
-                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                    {{ strtoupper(substr($user->name, 0, 1)) }}
                 </div>
                 <div class="profile-meta">
-                    <div class="profile-name">{{ Auth::user()->name }}</div>
+                    <div class="profile-name">{{ $user->name }}</div>
                     <div class="profile-role">{{ $userRoleName }}</div>
                 </div>
             </div>
@@ -980,6 +1133,29 @@
                     closeMobileDrawer(true);
                 });
             }
+
+            // Accordion dropdown toggles
+            document.querySelectorAll('[data-submenu-toggle]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const targetId = btn.getAttribute('data-submenu-toggle');
+                    const submenu = document.getElementById(targetId);
+                    if (!submenu) return;
+
+                    // If desktop rail is collapsed, expand rail first and open clicked group
+                    if (desktopQuery.matches && sidebar && sidebar.classList.contains('collapsed')) {
+                        sidebar.classList.remove('collapsed');
+                        if (wrapper) wrapper.classList.remove('expanded');
+                        localStorage.setItem('sidebarState', 'expanded');
+                        syncAriaState();
+                        submenu.classList.add('open');
+                        btn.setAttribute('aria-expanded', 'true');
+                        return;
+                    }
+
+                    const isOpen = submenu.classList.toggle('open');
+                    btn.setAttribute('aria-expanded', String(isOpen));
+                });
+            });
 
             document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape' && !desktopQuery.matches && sidebar && sidebar.classList.contains('show')) {
