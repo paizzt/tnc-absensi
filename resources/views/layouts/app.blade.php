@@ -57,8 +57,8 @@
         #content-wrapper.expanded { margin-left: var(--sidebar-collapsed-width); }
 
         #topbar { height: 70px; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; padding: 0 1.5rem; justify-content: space-between; position: sticky; top: 0; z-index: 1030; }
-        #sidebarToggle { background: transparent; border: none; font-size: 1.5rem; color: var(--sidebar-color); cursor: pointer; padding: 0; transition: color 0.2s; }
-        #sidebarToggle:hover { color: var(--primary); }
+        #sidebarToggle { width: 38px; height: 38px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 1px solid transparent; font-size: 1.35rem; color: var(--sidebar-color); cursor: pointer; padding: 0; transition: color 0.15s, background-color 0.15s, border-color 0.15s; }
+        #sidebarToggle:hover { color: var(--primary); background-color: #f3f4f6; border-color: #e5e7eb; }
         .main-content { padding: 2rem 1.5rem; flex-grow: 1; }
 
         @media (max-width: 768px) { 
@@ -259,7 +259,9 @@
     <div id="content-wrapper">
         <header id="topbar">
             <div class="d-flex align-items-center">
-                <button id="sidebarToggle" title="Buka/Tutup Menu">Aksi</button>
+                <button type="button" id="sidebarToggle" title="Buka/Tutup Menu" aria-label="Buka/Tutup Menu">
+                    <i class="bi bi-list" aria-hidden="true"></i>
+                </button>
                 <h5 class="mb-0 ms-3 fw-bold text-dark d-none d-md-block" style="opacity: 0.8;">@yield('title')</h5>
             </div>
             
